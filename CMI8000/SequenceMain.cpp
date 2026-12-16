@@ -360,21 +360,18 @@ BOOL CSequenceMain::Check_Mode()
 BOOL CSequenceMain::LoadAngStgOffsets()
 {
 	CIniFileCS ini(gData.sEnvPath + "\\EquipData.ini");
-	const char *keys[] = { "Y1_MIN", "Y1_MAX", "Y2_MIN", "Y2_MAX" };
-	double values[4];
-	for (int i = 0; i < 4; ++i) {
+	const char *keys[] = { "Y1_OFFSET", "Y2_OFFSET" };
+	double values[2];
+	for (int i = 0; i < 2; ++i) {
 		CString text = ini.Get_String("ANGLE_STAGE_COLLISION", keys[i], "");
 		text.Trim();
 		char *end = NULL;
 		values[i] = strtod(text, &end);
-		if (text.IsEmpty() || *end || !_finite(values[i])) return FALSE;
+		if (text.IsEmpty() || *end || !_finite(values[i]) || values[i] == 0.0) return FALSE;
 	}
-	if (values[0] >= values[1] || values[2] >= values[3]) return FALSE;
 
-	m_dAngStg1Min = values[0];
-	m_dAngStg1Max = values[1];
-	m_dAngStg2Min = values[2];
-	m_dAngStg2Max = values[3];
+	m_dAngStg1Offset = fabs(values[0]);
+	m_dAngStg2Offset = fabs(values[1]);
 	return TRUE;
 }
 
@@ -389,8 +386,8 @@ BOOL CSequenceMain::CheckAngStgCollision()
 	if (!bothUp) return FALSE;
 	const double y1 = g_objAJinAXL.Get_Position(AX_ANGLE_STAGE1_Y);
 	const double y2 = g_objAJinAXL.Get_Position(AX_ANGLE_STAGE2_Y);
-	const double min1 = y1 + m_dAngStg1Min, max1 = y1 + m_dAngStg1Max;
-	const double min2 = y2 + m_dAngStg2Min, max2 = y2 + m_dAngStg2Max;
+	const double min1 = y1 - m_dAngStg1Offset, max1 = y1 + m_dAngStg1Offset;
+	const double min2 = y2 - m_dAngStg2Offset, max2 = y2 + m_dAngStg2Offset;
 	const BOOL overlap = min1 <= max2 && min2 <= max1;
 	if (overlap) {
 		g_objAJinAXL.Stop_Motion(AX_ANGLE_STAGE1_Y);

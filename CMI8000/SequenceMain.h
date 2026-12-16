@@ -204,8 +204,7 @@ private:
 	BOOL Check_VisionHdd();
 	BOOL LoadAngStgOffsets();
 	BOOL CheckAngStgCollision();
-	double m_dAngStg1Min, m_dAngStg1Max;
-	double m_dAngStg2Min, m_dAngStg2Max;
+	double m_dAngStg1Offset, m_dAngStg2Offset;
 
 	void Job_LotStart(int nPort);
 	void Job_LotEnd(int nPort, int nGTNo);
