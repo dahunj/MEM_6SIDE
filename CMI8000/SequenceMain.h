@@ -202,6 +202,10 @@ private:
 	BOOL Run_Simulation();
 	BOOL LotEnd_Run();
 	BOOL Check_VisionHdd();
+	BOOL LoadAngStgOffsets();
+	BOOL CheckAngStgCollision();
+	double m_dAngStg1Min, m_dAngStg1Max;
+	double m_dAngStg2Min, m_dAngStg2Max;
 
 	void Job_LotStart(int nPort);
 	void Job_LotEnd(int nPort, int nGTNo);

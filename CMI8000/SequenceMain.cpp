@@ -5,6 +5,8 @@
 #include "CMI8000Dlg.h"
 #include "SequenceMain.h"
 #include <math.h>
+#include <float.h>
+#include <stdlib.h>
 
 #include "LogFile.h"
 #include "Common.h"
@@ -355,8 +357,55 @@ BOOL CSequenceMain::Check_Mode()
 
 /////////////////////////////////////////////////////////////////////////////
 // Main Thread Function 
+BOOL CSequenceMain::LoadAngStgOffsets()
+{
+	CIniFileCS ini(gData.sEnvPath + "\\EquipData.ini");
+	const char *keys[] = { "Y1_MIN", "Y1_MAX", "Y2_MIN", "Y2_MAX" };
+	double values[4];
+	for (int i = 0; i < 4; ++i) {
+		CString text = ini.Get_String("ANGLE_STAGE_COLLISION", keys[i], "");
+		text.Trim();
+		char *end = NULL;
+		values[i] = strtod(text, &end);
+		if (text.IsEmpty() || *end || !_finite(values[i])) return FALSE;
+	}
+	if (values[0] >= values[1] || values[2] >= values[3]) return FALSE;
+
+	m_dAngStg1Min = values[0];
+	m_dAngStg1Max = values[1];
+	m_dAngStg2Min = values[2];
+	m_dAngStg2Max = values[3];
+	return TRUE;
+}
+
+BOOL CSequenceMain::CheckAngStgCollision()
+{
+	// Match Check_Position's in-position tolerance without logging every poll.
+	const BOOL bothUp = g_objAJinAXL.Is_Done(AX_ANGLE_STAGE1_Z) &&
+		g_objAJinAXL.Is_Done(AX_ANGLE_STAGE2_Z) &&
+		fabs(g_objAJinAXL.Get_Position(AX_ANGLE_STAGE1_Z) - m_pMoveData->dAngleStage1Z[2]) < 0.1 &&
+		fabs(g_objAJinAXL.Get_Position(AX_ANGLE_STAGE2_Z) - m_pMoveData->dAngleStage2Z[2]) < 0.1;
+
+	if (!bothUp) return FALSE;
+	const double y1 = g_objAJinAXL.Get_Position(AX_ANGLE_STAGE1_Y);
+	const double y2 = g_objAJinAXL.Get_Position(AX_ANGLE_STAGE2_Y);
+	const double min1 = y1 + m_dAngStg1Min, max1 = y1 + m_dAngStg1Max;
+	const double min2 = y2 + m_dAngStg2Min, max2 = y2 + m_dAngStg2Max;
+	const BOOL overlap = min1 <= max2 && min2 <= max1;
+	if (overlap) {
+		g_objAJinAXL.Stop_Motion(AX_ANGLE_STAGE1_Y);
+		g_objAJinAXL.Stop_Motion(AX_ANGLE_STAGE2_Y);
+		CString log;
+		log.Format("[Angle Stage] Overlap Y1=%.3f [%.3f, %.3f] Y2=%.3f [%.3f, %.3f]",
+			y1, min1, max1, y2, min2, max2);
+		g_objLogFile.Save_HandlerLog(log);
+	}
+	return overlap;
+}
+
 UINT CSequenceMain::Thread_MainRun(LPVOID lpVoid)
 {
+	const BOOL offsetsValid = g_objSequenceMain.LoadAngStgOffsets();
 	while (g_objSequenceMain.m_bThreadMainRun) {
 		if (!g_objSequenceMain.Check_Mode()) break;
 		if (!g_objCommon.Check_MainEmgAir()) break;
@@ -368,6 +417,15 @@ UINT CSequenceMain::Thread_MainRun(LPVOID lpVoid)
 		if (!g_objCommon.Check_DirveAlarm()) break;
 		if (!g_objCommon.Check_EndLimit()) break;
 		if (!g_objCommon.Check_HomeDone()) break;
+		if (!offsetsValid) {
+			g_objLogFile.Save_HandlerLog("[Angle Stage] Missing or invalid ANGLE_STAGE_COLLISION offsets in EquipData.ini");
+			g_objCommon.Show_Error(6406);
+			break;
+		}
+		if (g_objSequenceMain.CheckAngStgCollision()) {
+			g_objCommon.Show_Error(6405);
+			break;
+		}
 
 		
 		// Cap Attach가 정지하면 AVI도 정지해준다.
