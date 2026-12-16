@@ -3940,9 +3940,8 @@ BOOL CSequenceMain::Btm1Picker_Run()
 					m_nBtm1PickCase = 7; m_tBtm1PickLoop.Set_LoopTime(20000); 
 				}
 				else
-				{ 
-					
-					 m_nBtm1PickCase = 1; m_tBtm1PickLoop.Set_LoopTime(20000); 
+				{ 					
+					m_nBtm1PickCase = 1; m_tBtm1PickLoop.Set_LoopTime(20000); 
 				}
 			} 
 			else 
@@ -3952,17 +3951,11 @@ BOOL CSequenceMain::Btm1Picker_Run()
 					if (nB1PStartNo > 3) nB1pRow = 1;
 					else				 nB1pRow = 0;
 				}
-				nB1pTrayPosY++;
-
-				
-				m_nBtm1PickCase = 2; m_tBtm1PickLoop.Set_LoopTime(5000);
-			
-			}
-
-		
+				nB1pTrayPosY++;				
+				m_nBtm1PickCase = 2; m_tBtm1PickLoop.Set_LoopTime(5000);			
+			}		
 		}
 		break;
-
 	case 7:		// X Axis Move To Btm1 Inspection Position
 		if ( g_objCommon.Check_Position(AX_BTM1_PICKER_Z, 0) && g_objCommon.Get_InfoBtm1PickerVacOn() 
 			&& g_objCommon.Get_InfoBtm1PickerClose())

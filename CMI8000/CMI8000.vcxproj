@@ -156,6 +156,7 @@
     <ClInclude Include="CMI8000Dlg.h" />
     <ClInclude Include="Common.h" />
     <ClInclude Include="DataManager.h" />
+    <ClInclude Include="EnumMoveData.h" />
     <ClInclude Include="ErrorDlg.h" />
     <ClInclude Include="FifoTaskProcessor.h" />
     <ClInclude Include="InitialDlg.h" />

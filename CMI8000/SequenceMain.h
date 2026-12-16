@@ -178,7 +178,7 @@ private:
 
 private:
 	BOOL LoadTray_Run();			//  1. (Error : 3100)
-	BOOL LoadPicker_Run();			//  2. (Error : 3200)
+	BOOL LoadPicker_Run();			//  2. (Error : 3200) 
 	BOOL VisionAngle_Run();			//  3. (Error : 3300)
 	BOOL AngleTray1_Run();			//  4. (Error : 3400)
 	BOOL AngleTray2_Run();			//  5. (Error : 3500)
