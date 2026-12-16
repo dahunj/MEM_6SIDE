@@ -154,6 +154,9 @@ public:
 	BOOL Get_AnglePortMasterSlaveOut();
 
 	// 4. Btm1 Picker I/O ÇÔ¼ö
+	void Set_Btm1PickerRow1Up();
+	BOOL Get_Btm1PickerRow1Up();
+
 	void Set_Btm1PickerRow2Up();
 	BOOL Get_Btm1PickerRow2Up();
  	void Set_Btm1PickerDown();		// ALL Down

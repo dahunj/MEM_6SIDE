@@ -3782,7 +3782,9 @@ BOOL CSequenceMain::Btm1Picker_Run()
 	case 1:		// Picker 
 		if(!g_objAJinAXL.Is_Done(AX_BTM1_PICKER_Z)) break;
 		if(!m_tBtm1PickLoop.Waiting_Time(100)) break;
-		if(!g_objCommon.Get_InfoBtm1PickerClose()) break; 		
+		
+		if(!g_objCommon.Get_Btm1PickerCloseMulti(nB1PStartNo, nBtm1PickCnt)) break; 
+		if(!g_objCommon.Get_Btm1PickerVacOnMulti(nB1PStartNo, nBtm1PickCnt)) break;	  
 		if ((g_objCommon.Check_Position(AX_BTM1_PICKER_X, 0) || g_objCommon.Check_Position(AX_BTM1_PICKER_X, 1) ||
 			g_objCommon.Check_Position(AX_BTM1_PICKER_X, 2) || g_objCommon.Check_Position(AX_BTM1_PICKER_X, 3)) && 
 			g_objCommon.Check_Position(AX_BTM1_PICKER_P1, 0) && g_objCommon.Check_Position(AX_BTM1_PICKER_P2, 0))
@@ -3813,11 +3815,10 @@ BOOL CSequenceMain::Btm1Picker_Run()
 	case 2:		// Angle Tray Y, Btm1 Picker X Move to Tray Down Position
 		if ((nB1pWorkTray == 1 && m_nAngleTray2Case >= 30 && m_nAngleTray2Case < 53 && (nB1pRow == 0 && nB1pTrayPosY > 1)) ||
 			(nB1pWorkTray == 2 && m_nAngleTray1Case >= 30 && m_nAngleTray1Case < 53 && (nB1pRow == 0 && nB1pTrayPosY > 1))) return TRUE;	// Interlock Empty Tray 작업 중에는 픽업을 하지 않는다.
-
-		if (bSplitTray && (!g_objCommon.Get_InfoBtm1PickerVacOn() || !g_objCommon.Get_InfoBtm1PickerClose())) break;
-
+				
 		if (!g_objCommon.Check_Position(AX_BTM1_PICKER_Z, eBtm1Pick_Z::Ready) ) break;
-		if (!g_objCommon.Get_InfoBtm1PickerClose()) break;
+		if(!g_objCommon.Get_Btm1PickerCloseMulti(nB1PStartNo, nBtm1PickCnt)) break; 
+		if(!g_objCommon.Get_Btm1PickerVacOnMulti(nB1PStartNo, nBtm1PickCnt)) break;
 
 		if ((nB1pWorkTray == 1 && !g_objAJinAXL.Is_Done(AX_ANGLE_STAGE1_Y)) ||
 			(nB1pWorkTray == 2 && !g_objAJinAXL.Is_Done(AX_ANGLE_STAGE2_Y))) break;
@@ -3885,7 +3886,7 @@ BOOL CSequenceMain::Btm1Picker_Run()
 				if (nB1pRow == 1)
 				{
 					g_objCommon.Set_Btm1PickerDownMulti(nB1PStartNo, nBtm1PickCnt);
-					g_objCommon.Set_Btm1PickerRow2Down();
+					//g_objCommon.Set_Btm1PickerRow2Down();
 				}												
 				m_nBtm1PickCase++; m_tBtm1PickLoop.Set_LoopTime(5000);
 
@@ -3900,16 +3901,13 @@ BOOL CSequenceMain::Btm1Picker_Run()
 			if ((nB1pRow == 1 && g_objCommon.Get_Btm1PickerDown(5)) ||
 				(nB1pRow == 0 && g_objCommon.Get_Btm1PickerRow2Up())) 
 			{
-				g_objCommon.Set_InfoBtm1PickerClose(INFO_STAGE, nB1pRow, nB1pWorkTray, nB1pTrayPosY);
-				//if (!m_tBtm1PickLoop.Waiting_Time(m_pEquipData->nDelayAdd[0])) break;	// Btm1 Delay
+				g_objCommon.Set_Btm1PickerCloseMulti(nB1PStartNo, nBtm1PickCnt);
+				g_objCommon.Set_Btm1PickerVacOnMulti(nB1PStartNo, nBtm1PickCnt);
 				
-				g_objCommon.Set_InfoBtm1PickerVacOn(INFO_STAGE, nB1pRow, nB1pWorkTray, nB1pTrayPosY);
 				if (!m_tBtm1PickLoop.Waiting_Time(m_pEquipData->nDelayAdd[0])) break;
-
-				
 				m_nBtm1PickCase++; m_tBtm1PickLoop.Set_LoopTime(5000);
-
-				//////////Info Exchange//////////////////////////////////////////////////////////
+				
+				//////////Info Exchange/////////////
 				int nTrayX = 0, nBtmX = 4 * nB1pRow;
 
 				for (int i = 0; i < gData.nBtmPickQt; i++) 
@@ -3990,8 +3988,8 @@ BOOL CSequenceMain::Btm1Picker_Run()
 		}
 		break;
 	case 7:		// X Axis Move To Btm1 Inspection Position
-		if ( g_objCommon.Check_Position(AX_BTM1_PICKER_Z, 0) && g_objCommon.Get_InfoBtm1PickerVacOn() 
-			&& g_objCommon.Get_InfoBtm1PickerClose())
+		if ( g_objCommon.Check_Position(AX_BTM1_PICKER_Z, 0) && g_objCommon.Get_Btm1PickerCloseMulti(nB1PStartNo, nBtm1PickCnt) 
+			&& g_objCommon.Get_Btm1PickerVacOnMulti(nB1PStartNo, nBtm1PickCnt) )
 		{
 			if(!m_tBtm1PickLoop.Waiting_Time(100)) break;
 			int nBtmX = 4 * nB1pRow;

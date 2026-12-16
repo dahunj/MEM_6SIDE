@@ -1042,7 +1042,38 @@ BOOL CCommon::Get_AnglePortMasterSlaveOut()
 }
 
 // 4. Btm1 Picker I/O 함수
-void CCommon::Set_Btm1Picker2RowUp()
+void CCommon::Set_Btm1PickerRow1Up()
+{
+	DY_DATA_03 *pDY03 = g_objAJinAXL.Get_pDY03();
+	pDY03->oBtm1PickerDown01 = FALSE;
+	pDY03->oBtm1PickerDown02 = FALSE;
+	pDY03->oBtm1PickerDown03 = FALSE;
+	pDY03->oBtm1PickerDown04 = FALSE;
+	g_objAJinAXL.Write_Output(3);
+}
+
+BOOL CCommon::Get_Btm1PickerRow1Up()
+{
+	DX_DATA_04 *pDX04 = g_objAJinAXL.Get_pDX04();
+	DX_DATA_03 *pDX03 = g_objAJinAXL.Get_pDX03();
+
+	// 1Row Down, 2Row Up
+	if (pDX03->iBtm1PickerUp01 &&  !pDX03->iBtm1PickerDown01 &&
+		pDX03->iBtm1PickerUp02 &&  !pDX03->iBtm1PickerDown02 &&
+		pDX03->iBtm1PickerUp03 &&  !pDX03->iBtm1PickerDown03 &&
+		pDX03->iBtm1PickerUp04 &&  !pDX03->iBtm1PickerDown04 
+// 		!pDX04->iBtm1PickerUp05 && pDX04->iBtm1PickerDown05 &&
+// 		!pDX04->iBtm1PickerUp06 && pDX04->iBtm1PickerDown06 &&
+// 		!pDX04->iBtm1PickerUp07 && pDX04->iBtm1PickerDown07 &&
+//		!pDX04->iBtm1PickerUp08 && pDX04->iBtm1PickerDown08
+		) return TRUE;
+	return FALSE;
+}
+
+
+
+// 4. Btm1 Picker I/O 함수
+void CCommon::Set_Btm1PickerRow2Up()
 {
 #ifdef EDITION_2ND
 	DY_DATA_04 *pDY04 = g_objAJinAXL.Get_pDY04();
@@ -1059,7 +1090,7 @@ void CCommon::Set_Btm1Picker2RowUp()
 #endif
 }
 
-BOOL CCommon::Get_Btm1Picker2RowUp()
+BOOL CCommon::Get_Btm1PickerRow2Up()
 {
 #ifdef EDITION_2ND
 	DX_DATA_04 *pDX04 = g_objAJinAXL.Get_pDX04();
