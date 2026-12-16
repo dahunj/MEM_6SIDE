@@ -97,6 +97,7 @@
 
 #define MES_WAITTIME	10000
 
+
 ///////////////////////////////////////////////////////////////////////////////
 
 extern CString gsCurrentDir;	// 현재 프로젝트 폴더
@@ -211,11 +212,14 @@ typedef struct {
 	DWORD	dwMStopEndTime;
 	DWORD	dwMStopProcTime;
 
-	int		nTrayX;					// Tray X Count (R04A:4, R04B:5, R04C:8)
-	int		nTrayY;					// Tray Y Count (R04A:5, R04B:3, R04C:4)
-	int		nScanCnt;				// Scan Count (R04A:2, R04B:2, R04C:1)
-	int		nBtmPickQt;				// Bottom Picker Qt (R04A:5, R04B:5, R04C:4)
-	int		nSortPickQt;			// Sort Picker Qt (R04A:4, R04B:5, R04C:4)
+	int		nTrayX;					// Tray X Count 
+	int		nTrayY;					// Tray Y Count 
+	int		nBufferX;				// Buffer Stage X
+	int		nBufferY;				// Buffer Stage Y
+
+	int		nScanCnt;				// Scan Count 
+	int		nBtmPickQt;				// Bottom Picker Qt 
+	int		nSortPickQt;			// Sort Picker Qt 
 
 	BOOL	bBuffTrayChange;		//
 	BOOL	bContinueLotEnd;

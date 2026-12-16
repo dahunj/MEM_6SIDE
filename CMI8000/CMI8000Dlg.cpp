@@ -117,6 +117,9 @@ BOOL CCMI8000Dlg::OnInitDialog()
 	gData.nTrayY = 1;
 	gData.nVisionFOBMode = 0;
 
+	gData.nBufferX = 4;
+	gData.nBufferY = 3;
+
 	
 	m_dwSetTimer = 0;
 

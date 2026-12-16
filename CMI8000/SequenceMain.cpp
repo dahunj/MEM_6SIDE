@@ -838,17 +838,18 @@ void CSequenceMain::Init_AnglePortTray(int nPNo)
 	int nTrayY, nTrayX;
 
 
-	int fullLine_YCnt = gData.nTrayY - (nCmCnt / 4) - 1;
-	int remainder_X = nCmCnt % 4;
+	int fullLine_YCnt = gData.nTrayY - (nCmCnt / gData.nTrayX) - 1;
+	int remainder_X = nCmCnt % gData.nTrayX;
 	
  	for (int i = 0; i < nCmCnt; i++) {
 		nTrayY = (gData.nTrayY-1) - (i/gData.nTrayX);	// 하단서부터 모듈정보를 채워준다.
 
 		if(nTrayY == fullLine_YCnt)
 		{
-			nTrayX = (i % 4) +(gData.nTrayX-remainder_X); //마지막 라인 잔량은 오른쪽으로 붙이기
+			nTrayX = (i % gData.nTrayX) + ( gData.nTrayX - remainder_X ); //마지막 라인 잔량은 오른쪽으로 붙이기
 		}
-		else{
+		else
+		{
 			nTrayX = i % gData.nTrayX;
 		}
 		
@@ -959,8 +960,8 @@ BOOL CSequenceMain::Check_BufferEmpty(int nNo)
 	int nSNo = (nNo == 0 ? 0 : nNo-1);
 	int nENo = (nNo == 0 ? 2 : nNo);
 	for (int s = nSNo; s < nENo; s++) {
-		for (int y = 0; y < gData.nTrayY; y++) {
-			for (int x = 0; x < gData.nTrayX; x++) {
+		for (int y = 0; y < gData.nBufferY; y++) {
+			for (int x = 0; x < gData.nBufferX; x++) {
 				if (gData.InfoBuffTray[s][y][x] > 0) return FALSE;
 			}
 		}
@@ -970,7 +971,7 @@ BOOL CSequenceMain::Check_BufferEmpty(int nNo)
 
 BOOL CSequenceMain::Check_BufferTrayLineEmpty(int nNo, int nLine)
 {	
-	for (int x = 0; x < gData.nTrayX; x++) {
+	for (int x = 0; x < gData.nBufferX; x++) {
 		if (gData.InfoBuffTray[nNo-1][nLine-1][x] > 0) return FALSE;
 	}
 	return TRUE;
@@ -988,21 +989,25 @@ BOOL CSequenceMain::Check_GoodTrayEmpty()
 
 BOOL CSequenceMain::Check_Btm1PickerFull()
 {
-	// A모델은 90도 회전하기때문에 Full Picker가 안될수있다.
-	// L2(5~10번)에 모듈이 있으면 Btm1 검사위치로 이동한다.
-	for (int i = 4; i < 8; i++) {
-		if (gData.InfoBtm1Pick[i] > 0) return TRUE; 
+	//기존 : Row 2 에 모듈이 1개 이상 있으면 Full True
+	//변경 : Row 2 까지 실제 꽉차야 Full로 인지 
+	if (gData.nTrayX == 3 && gData.nTrayY == 5) 
+	{
+		for (int i = 0; i < 8; ++i)
+			if (gData.InfoBtm1Pick[i] <= 0) return FALSE;
+		return TRUE;
 	}
-	return FALSE;
+	
 }
 
 BOOL CSequenceMain::Check_BufferFull(int nNo)
 {
 	// 10개씩 넘어가게 해준다.
-	//if (gData.InfoBuffTray[nNo][gData.nTrayY - 2][gData.nTrayX - 1] > 0) return TRUE;
+	// if (gData.InfoBuffTray[nNo][gData.nTrayY - 2][gData.nTrayX - 1] > 0) return TRUE;
 	// 잔량이 어디에 있을지 모르니 Tray 마지막 라인에 모듈 하나라도 있으면 넘어가게 해준다.
-	for (int i = 0; i < gData.nTrayX; i++) {
-		if (gData.InfoBuffTray[nNo][gData.nTrayY-2][i] > 0) return TRUE;
+	for (int i = 0; i < gData.nTrayX; i++) 
+	{
+		if (gData.InfoBuffTray[nNo][gData.nBufferY-2][i] > 0) return TRUE;
 	}	
 	return FALSE;
 }
@@ -1148,8 +1153,14 @@ BOOL CSequenceMain::Select_AngleTrayPos(int nNo, int &nTrayPosY, int &nRow)
 	nTrayPosY = nRow = -1;
 	if (Check_AngleTrayEmpty()) return FALSE;
 
-	for (int y = 0; y < gData.nTrayY; y++) {
-		if (gData.InfoAngleTray[nNo-1][y][3] > 0) { nTrayPosY = y; nRow = y%2; break;}
+	for (int y = 0; y < gData.nTrayY; y++) 
+	{
+		if (gData.InfoAngleTray[nNo-1][y][3] > 0)
+		{ 
+			nTrayPosY = y; 
+			nRow = y % 2;
+			break;
+		}
 	}
 	if (nTrayPosY == -1 || nRow == -1) return FALSE;
 
