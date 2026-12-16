@@ -235,13 +235,9 @@ private:
 	BOOL Select_Top1ScanPos(int nPos, int nScanCnt);
 	BOOL Select_Top2ScanPos(int nPos, int nScanCnt);
 
-	struct Btm1Pick
-	{
-		int x, first, count;
-		bool Select(const int *line, const int *picker);
-		int Offset() const;
-		int Mask() const;
-	};
+	bool Select_Btm1PickRange(const int *line, const int *picker);
+	int Get_Btm1PickOffset() const;
+	int Get_Btm1PickMask() const;
 
 	BOOL Select_AngleTrayPos(int nNo, int &nTrayPosY, int &nRow);
 	BOOL Select_Btm1PickPos(int &nPos);

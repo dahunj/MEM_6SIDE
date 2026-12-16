@@ -1162,27 +1162,30 @@ BOOL CSequenceMain::Select_AngleTrayPos(int nNo, int &nTrayPosY, int &nRow)
 }
 
 // One Z stroke transfers a contiguous run into one four-head picker row.
-bool CSequenceMain::Btm1Pick::Select(const int *line, const int *picker)
+bool CSequenceMain::Select_Btm1PickRange(const int *line, const int *picker)
 {
+	int &x = gData.nBtm1PickTrayX;
+	int &first = gData.nBtm1PickFirst;
+	int &count = gData.nBtm1PickCount;
+	count = 0;
 	for (x = 0; x < 3 && line[x] <= 0; ++x) {}
 	for (first = 0; first < 8 && picker[first] > 0; ++first) {}
 	if (x == 3 || first == 8) return false;
 
-	count = 0;
 	while (x + count < 3 && first % 4 + count < 4 &&
 		line[x + count] > 0 && picker[first + count] == 0)
 		++count;
 	return count > 0;
 }
 
-int CSequenceMain::Btm1Pick::Offset() const
+int CSequenceMain::Get_Btm1PickOffset() const
 {
-	return x - first % 4;
+	return gData.nBtm1PickTrayX - gData.nBtm1PickFirst % 4;
 }
 
-int CSequenceMain::Btm1Pick::Mask() const
+int CSequenceMain::Get_Btm1PickMask() const
 {
-	return ((1 << count) - 1) << (first % 4);
+	return ((1 << gData.nBtm1PickCount) - 1) << (gData.nBtm1PickFirst % 4);
 }
 
 BOOL CSequenceMain::Select_Btm1PickPos(int &nPos)
@@ -3772,7 +3775,6 @@ BOOL CSequenceMain::Btm1Picker_Run()
 	int nTaktZone = 6;		// Takt_Start, Takt_End
 	static int nB1pWorkTray = 0;				// 작업중인 Tray (1 ~ 2)
 	static int nB1PStartNo = 0, nB1PickNo = 0;	// Btm1 Picker 시작 번호(0~9), 열별 순번(0~4)
-	static Btm1Pick pick;
 	const bool splitTray = gData.nTrayX == 3 && gData.nTrayY == 5;
 	static int nB1pTrayPosY = 0;				// 작업중인 Tray 위치 Y (R04A:0 ~ 3, R04B:0 ~ 2, R04C:0 ~ 3)
 	static double dB1pTrayY = 0.0, dB1pX = 0.0,	dB1ScanpX = 0.0;// Y, X, Z 이동위치
@@ -3838,11 +3840,11 @@ BOOL CSequenceMain::Btm1Picker_Run()
 			if (nB1PStartNo > 3) nB1pRow = 1;
 			else				 nB1pRow = 0;
 			if (splitTray) {
-				if (!pick.Select(gData.InfoAngleTray[nB1pWorkTray-1][nB1pTrayPosY], gData.InfoBtm1Pick)) break;
+				if (!Select_Btm1PickRange(gData.InfoAngleTray[nB1pWorkTray-1][nB1pTrayPosY], gData.InfoBtm1Pick)) break;
 			} else {
-				pick.x = 0;
-				pick.first = 4 * nB1pRow;
-				pick.count = gData.nBtmPickQt;
+				gData.nBtm1PickTrayX = 0;
+				gData.nBtm1PickFirst = 4 * nB1pRow;
+				gData.nBtm1PickCount = gData.nBtmPickQt;
 			}
 
 			// 잔량대응 인터락. Picker 두번째 열이 집을때 Tray Y가 2번째줄 이상이면 앞의 Stage가 Unload 위치로 완전히 빠져나가고 나서 움직여준다.
@@ -3860,7 +3862,7 @@ BOOL CSequenceMain::Btm1Picker_Run()
 				if (nB1pRow == 0) dB1pX = m_pMoveData->dBtm1PickerX[2];	//Stage2 L1 Position
 				if (nB1pRow == 1) dB1pX = m_pMoveData->dBtm1PickerX[3];	//Stage2 L2 Position
 			}
-			if (splitTray) dB1pX += pick.Offset() * m_pEquipData->dTrayPitchX;
+			if (splitTray) dB1pX += Get_Btm1PickOffset() * m_pEquipData->dTrayPitchX;
 			g_objAJinAXL.Move_Absolute(AX_BTM1_PICKER_X, dB1pX);
 
 			if (nB1pWorkTray == 1 && m_nAngleTray1Case == 20) {
@@ -3911,19 +3913,19 @@ BOOL CSequenceMain::Btm1Picker_Run()
 			if ((nB1pRow == 1 && g_objCommon.Get_Btm1PickerDown(5)) ||
 				(nB1pRow == 0 && g_objCommon.Get_Btm1Picker2RowUp())) 
 			{
-				g_objCommon.Set_InfoBtm1PickerClose(INFO_STAGE, nB1pRow, nB1pWorkTray, nB1pTrayPosY, splitTray ? pick.Mask() : 15);
+				g_objCommon.Set_InfoBtm1PickerClose(INFO_STAGE, nB1pRow, nB1pWorkTray, nB1pTrayPosY, splitTray ? Get_Btm1PickMask() : 15);
 				//if (!m_tBtm1PickLoop.Waiting_Time(m_pEquipData->nDelayAdd[0])) break;	// Btm1 Delay
 				
-				g_objCommon.Set_InfoBtm1PickerVacOn(INFO_STAGE, nB1pRow, nB1pWorkTray, nB1pTrayPosY, splitTray ? pick.Mask() : 15);
+				g_objCommon.Set_InfoBtm1PickerVacOn(INFO_STAGE, nB1pRow, nB1pWorkTray, nB1pTrayPosY, splitTray ? Get_Btm1PickMask() : 15);
 				if (!m_tBtm1PickLoop.Waiting_Time(m_pEquipData->nDelayAdd[0])) break;
 
 				
 				m_nBtm1PickCase++; m_tBtm1PickLoop.Set_LoopTime(5000);
 
 				//////////Info Exchange//////////////////////////////////////////////////////////
-				int nTrayX = pick.x, nBtmX = pick.first;
+				int nTrayX = gData.nBtm1PickTrayX, nBtmX = gData.nBtm1PickFirst;
 
-				for (int i = 0; i < pick.count; i++)
+				for (int i = 0; i < gData.nBtm1PickCount; i++)
 				{
 					gData.InfoBtm1Pick[nBtmX+i] = gData.InfoAngleTray[nB1pWorkTray-1][nB1pTrayPosY][nTrayX+i]; 
 					gData.InfoAngleTray[nB1pWorkTray-1][nB1pTrayPosY][nTrayX+i] = 0;

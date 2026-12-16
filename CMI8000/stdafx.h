@@ -132,6 +132,9 @@ typedef struct {
 	int		InfoNgTray[4][5][8];	// NG Tray 정보 표시 (0:Empty, 2:Exist)
 	int		InfoNgBuffer[2][5];		// NG Buffer 정보 표시 (0:Empty, 2:Exist)
 
+	int		nBtm1PickTrayX;
+	int		nBtm1PickFirst;
+	int		nBtm1PickCount;
 	int		InfoBtm1Pick[10];		// 0:좌상단
 	int		InfoInspect[3][10];		// 0~2:스테이지번호, 0:좌상단
 	int		InfoBtm2Pick[10];		// 0:좌상단
