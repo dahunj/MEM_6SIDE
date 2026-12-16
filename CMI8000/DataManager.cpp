@@ -375,8 +375,8 @@ BOOL CDataManager::Read_ModelData()
 	CString strModel = INI.Get_String("MODEL", "NAME", "");
 	gData.sModelName = (strModel == "" ? "R63B" : strModel);	// Default(R63B)
 
-	gData.nTrayX = INI.Get_Integer("DATA", "TRAY_X", 4);
-	gData.nTrayY = INI.Get_Integer("DATA", "TRAY_Y", 3);
+	gData.nTrayX = INI.Get_Integer("DATA", "TRAY_X", 3);
+	gData.nTrayY = INI.Get_Integer("DATA", "TRAY_Y", 5);
 	gData.nScanCnt = INI.Get_Integer("DATA", "SCAN_CNT", 3);
 	gData.nBtmPickQt = INI.Get_Integer("DATA", "BTM_PICK_QT", 4);
 	gData.nSortPickQt = INI.Get_Integer("DATA", "SORT_PICK_QT", 4);

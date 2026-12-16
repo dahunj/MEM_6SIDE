@@ -263,10 +263,10 @@ public:
 	
 	///////////////////////////////////////////////////////////////////////////
 	// 1. Info Btm1 Picker I/O 함수
-	void Set_InfoBtm1PickerVacOn(int nPos, int nRow=2, int nNo=0, int nLine=0);
+	void Set_InfoBtm1PickerVacOn(int nPos, int nRow=2, int nNo=0, int nLine=0, int mask = 15);
 	BOOL Get_InfoBtm1PickerVacOn();
 	BOOL Check_Btm1PickerVacOn(int nSNo, int nLine, int nRow);
-	void Set_InfoBtm1PickerClose(int nPos, int nRow=2, int nNo=0, int nLine=0);
+	void Set_InfoBtm1PickerClose(int nPos, int nRow=2, int nNo=0, int nLine=0, int mask = 15);
 	BOOL Get_InfoBtm1PickerClose();
 
 	// 2. Info Inspection I/O 함수

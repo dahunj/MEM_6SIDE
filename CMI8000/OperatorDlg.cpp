@@ -417,7 +417,7 @@ void COperatorDlg::Initial_Controls()
 	m_stcOperNNgTray.Init_Ctrl("Segoe UI", 12, TRUE, RGB(0x00, 0x00, 0x00), RGB(0xFF, 0xFF, 0xFF));
 	m_stcOperSNgTray.Init_Ctrl("Segoe UI", 12, TRUE, RGB(0x00, 0x00, 0x00), RGB(0xFF, 0xFF, 0xFF));
 	Initial_Grid(&m_grdOperAngleTray, gData.nTrayY, gData.nTrayX);
-	Initial_Grid(&m_grdOperBufferTray, gData.nTrayY, gData.nTrayX);
+	Initial_Grid(&m_grdOperBufferTray, BufferRows, BufferCols);
 	Initial_Grid(&m_grdOperNgTray, gData.nTrayY, gData.nTrayX);
 	Initial_Grid(&m_grdOperGoodTray, gData.nTrayY, gData.nTrayX);
 	m_btnOperStart.Init_Ctrl("Segoe UI", 40, TRUE, RGB(0x00, 0x00, 0x00), RGB(0xD7, 0xD7, 0xD7), NULL, CButtonCS::emTop);
@@ -527,8 +527,8 @@ void COperatorDlg::Update_TrayInfo(int nTray, int nIdx)
 	}
 
 	if (nTray == 0 || nTray == 3) {		// Buffer Tray
-		for (int i = 0; i < gData.nTrayY; i++) {
-			for (int j = 0; j < gData.nTrayX; j++) {
+		for (int i = 0; i < BufferRows; i++) {
+			for (int j = 0; j < BufferCols; j++) {
 				if		(gData.InfoBuffTray[nIdx][i][j] == 1) m_grdOperBufferTray.Set_CellBackClr(i, j, RGB(0x00, 0xFF, 0x00));	// Good
 				else if (gData.InfoBuffTray[nIdx][i][j] == 0) m_grdOperBufferTray.Set_CellBackClr(i, j, RGB(0xFF, 0xFF, 0xFF));	// Empty
 				else										  m_grdOperBufferTray.Set_CellBackClr(i, j, RGB(0x80, 0x80, 0x80));	// Error
@@ -568,7 +568,7 @@ void COperatorDlg::Update_TrayInfo(int nTray, int nIdx)
 void COperatorDlg::Set_GridModelChange()
 {
 	Initial_Grid(&m_grdOperAngleTray, gData.nTrayY, gData.nTrayX);
-	Initial_Grid(&m_grdOperBufferTray, gData.nTrayY, gData.nTrayX);
+	Initial_Grid(&m_grdOperBufferTray, BufferRows, BufferCols);
 	Initial_Grid(&m_grdOperNgTray, gData.nTrayY, gData.nTrayX);
 	Initial_Grid(&m_grdOperGoodTray, gData.nTrayY, gData.nTrayX);
 }

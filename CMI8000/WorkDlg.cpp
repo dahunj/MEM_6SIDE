@@ -862,7 +862,7 @@ void CWorkDlg::Initial_Controls()
 	m_stcGoodTrayCount.Init_Ctrl("πŸ≈¡", 11, TRUE, RGB(0xFF, 0xFF, 0xFF), RGB(0x00, 0x00, 0x00));
 	for (int i = 0; i < 2; i++)Initial_Grid(&m_grdAngleTray[i], gData.nTrayY, gData.nTrayX, 0);
 	for (int i = 0; i < 4; i++)Initial_Grid(&m_grdNgTray[i], gData.nTrayY, gData.nTrayX);
-	for (int i = 0; i < 2; i++)Initial_Grid(&m_grdBufferTray[i], gData.nTrayY, gData.nTrayX);
+	for (int i = 0; i < 2; i++)Initial_Grid(&m_grdBufferTray[i], BufferRows, BufferCols);
 	Initial_Grid(&m_grdGoodTray, gData.nTrayY, gData.nTrayX);
 	for (int i = 0; i < 20; i++) m_stcWorkCase[i].Init_Ctrl("πŸ≈¡", 11, TRUE, RGB(0xFF, 0xFF, 0xFF), RGB(0x40, 0x40, 0x40));
 	for (int i = 0; i < 4; i++) m_stcTakt[i].Init_Ctrl("Arial", 9, FALSE, RGB(0xFF, 0xFF, 0xFF), RGB(0x40, 0x40, 0x40));
@@ -1343,8 +1343,8 @@ LRESULT CWorkDlg::OnUpdateTrayInfo(WPARAM nTray, LPARAM lParam)
 		m_stcBufferTrayCount[nIdx].SetWindowText(strText);
 		
 		for (int s = 0; s < 2; s++) {
-			for (int i = 0; i < gData.nTrayY; i++) {
-				for (int j = 0; j < gData.nTrayX; j++) {
+			for (int i = 0; i < BufferRows; i++) {
+				for (int j = 0; j < BufferCols; j++) {
 					if		(gData.InfoBuffTray[s][i][j] == 1) m_grdBufferTray[s].Set_CellBackClr(i, j, RGB(0x00, 0xFF, 0x00));	// Good
 					else if (gData.InfoBuffTray[s][i][j] == 0) m_grdBufferTray[s].Set_CellBackClr(i, j, RGB(0xFF, 0xFF, 0xFF));	// Empty
 					else									   m_grdBufferTray[s].Set_CellBackClr(i, j, RGB(0x80, 0x80, 0x80));	// Error
@@ -1593,7 +1593,7 @@ LRESULT CWorkDlg::OnModelChange(WPARAM wParam, LPARAM lParam)
 {
 	for (int i = 0; i < 2; i++)Initial_Grid(&m_grdAngleTray[i], gData.nTrayY, gData.nTrayX, 0);
 	for (int i = 0; i < 4; i++)Initial_Grid(&m_grdNgTray[i], gData.nTrayY, gData.nTrayX);
-	for (int i = 0; i < 2; i++)Initial_Grid(&m_grdBufferTray[i], gData.nTrayY, gData.nTrayX);
+	for (int i = 0; i < 2; i++)Initial_Grid(&m_grdBufferTray[i], BufferRows, BufferCols);
 	Initial_Grid(&m_grdGoodTray, gData.nTrayY, gData.nTrayX);
 
 	g_dlgOperator.Set_GridModelChange();

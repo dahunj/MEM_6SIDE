@@ -4,6 +4,7 @@
 #include "CMI8000.h"
 #include "CMI8000Dlg.h"
 #include "SequenceMain.h"
+#include "Btm1Pick.h"
 #include <math.h>
 
 #include "LogFile.h"
@@ -838,15 +839,15 @@ void CSequenceMain::Init_AnglePortTray(int nPNo)
 	int nTrayY, nTrayX;
 
 
-	int fullLine_YCnt = gData.nTrayY - (nCmCnt / 4) - 1;
-	int remainder_X = nCmCnt % 4;
+	int fullLine_YCnt = gData.nTrayY - (nCmCnt / gData.nTrayX) - 1;
+	int remainder_X = nCmCnt % gData.nTrayX;
 	
  	for (int i = 0; i < nCmCnt; i++) {
 		nTrayY = (gData.nTrayY-1) - (i/gData.nTrayX);	// 하단서부터 모듈정보를 채워준다.
 
 		if(nTrayY == fullLine_YCnt)
 		{
-			nTrayX = (i % 4) +(gData.nTrayX-remainder_X); //마지막 라인 잔량은 오른쪽으로 붙이기
+			nTrayX = (i % gData.nTrayX) +(gData.nTrayX-remainder_X); //마지막 라인 잔량은 오른쪽으로 붙이기
 		}
 		else{
 			nTrayX = i % gData.nTrayX;
@@ -959,8 +960,8 @@ BOOL CSequenceMain::Check_BufferEmpty(int nNo)
 	int nSNo = (nNo == 0 ? 0 : nNo-1);
 	int nENo = (nNo == 0 ? 2 : nNo);
 	for (int s = nSNo; s < nENo; s++) {
-		for (int y = 0; y < gData.nTrayY; y++) {
-			for (int x = 0; x < gData.nTrayX; x++) {
+		for (int y = 0; y < BufferRows; y++) {
+			for (int x = 0; x < BufferCols; x++) {
 				if (gData.InfoBuffTray[s][y][x] > 0) return FALSE;
 			}
 		}
@@ -970,7 +971,7 @@ BOOL CSequenceMain::Check_BufferEmpty(int nNo)
 
 BOOL CSequenceMain::Check_BufferTrayLineEmpty(int nNo, int nLine)
 {	
-	for (int x = 0; x < gData.nTrayX; x++) {
+	for (int x = 0; x < BufferCols; x++) {
 		if (gData.InfoBuffTray[nNo-1][nLine-1][x] > 0) return FALSE;
 	}
 	return TRUE;
@@ -988,6 +989,11 @@ BOOL CSequenceMain::Check_GoodTrayEmpty()
 
 BOOL CSequenceMain::Check_Btm1PickerFull()
 {
+	if (gData.nTrayX == 3 && gData.nTrayY == 5) {
+		for (int i = 0; i < 8; ++i)
+			if (gData.InfoBtm1Pick[i] <= 0) return FALSE;
+		return TRUE;
+	}
 	// A모델은 90도 회전하기때문에 Full Picker가 안될수있다.
 	// L2(5~10번)에 모듈이 있으면 Btm1 검사위치로 이동한다.
 	for (int i = 4; i < 8; i++) {
@@ -999,10 +1005,10 @@ BOOL CSequenceMain::Check_Btm1PickerFull()
 BOOL CSequenceMain::Check_BufferFull(int nNo)
 {
 	// 10개씩 넘어가게 해준다.
-	//if (gData.InfoBuffTray[nNo][gData.nTrayY - 2][gData.nTrayX - 1] > 0) return TRUE;
+	//if (gData.InfoBuffTray[nNo][BufferRows - 2][BufferCols - 1] > 0) return TRUE;
 	// 잔량이 어디에 있을지 모르니 Tray 마지막 라인에 모듈 하나라도 있으면 넘어가게 해준다.
-	for (int i = 0; i < gData.nTrayX; i++) {
-		if (gData.InfoBuffTray[nNo][gData.nTrayY-2][i] > 0) return TRUE;
+	for (int i = 0; i < BufferCols; i++) {
+		if (gData.InfoBuffTray[nNo][BufferRows-2][i] > 0) return TRUE;
 	}	
 	return FALSE;
 }
@@ -1149,7 +1155,7 @@ BOOL CSequenceMain::Select_AngleTrayPos(int nNo, int &nTrayPosY, int &nRow)
 	if (Check_AngleTrayEmpty()) return FALSE;
 
 	for (int y = 0; y < gData.nTrayY; y++) {
-		if (gData.InfoAngleTray[nNo-1][y][3] > 0) { nTrayPosY = y; nRow = y%2; break;}
+		if (!Check_AngleTrayLineEmpty(nNo, y + 1)) { nTrayPosY = y; nRow = y%2; break;}
 	}
 	if (nTrayPosY == -1 || nRow == -1) return FALSE;
 
@@ -1158,6 +1164,11 @@ BOOL CSequenceMain::Select_AngleTrayPos(int nNo, int &nTrayPosY, int &nRow)
 
 BOOL CSequenceMain::Select_Btm1PickPos(int &nPos)
 {
+	if (gData.nTrayX == 3 && gData.nTrayY == 5) {
+		for (int i = 0; i < 8; ++i)
+			if (gData.InfoBtm1Pick[i] <= 0) { nPos = i; return TRUE; }
+		return FALSE;
+	}
 	//for (int i = 0; i < 8; i++) { if (gData.InfoBtm1Pick[i] == 0) { nPos = i; return TRUE; } }	// 1,2,3,4,5 순서로...
 	int nPick = -1;
 	for (int i = 0; i <  4; i++) { if (gData.InfoBtm1Pick[i] > 0) nPick = i; }	// 모듈을 들고 있으면 4~8번 Picker가 집는다.
@@ -1238,10 +1249,10 @@ BOOL CSequenceMain::Select_BufferTrayDownPos(int nNo, int &nTrayPosY, int &nRow)
 	nTrayPosY = nRow = -1;
 	if (Check_BufferFull(nNo-1)) return FALSE;
 
-	for (int y = 0; y < gData.nTrayY; y++) {
+	for (int y = 0; y < BufferRows; y++) {
 		// 라인 전체에 모듈이 없을때 Btm2 Picker Down한다.
 		BOOL bCmExist = FALSE;
-		for (int x = 0; x < gData.nTrayX; x++) { if (gData.InfoBuffTray[nNo-1][y][x] > 0) bCmExist = TRUE; }
+		for (int x = 0; x < BufferCols; x++) { if (gData.InfoBuffTray[nNo-1][y][x] > 0) bCmExist = TRUE; }
 		if (!bCmExist) { nTrayPosY = y; nRow = y%2; return TRUE; }
 	}	
 	return FALSE;
@@ -1252,8 +1263,8 @@ BOOL CSequenceMain::Select_BufferTrayUpPos(int nNo, int &nTrayPosX, int &nTrayPo
 	nTrayPosX = -1; nTrayPosY = -1;
 	if (Check_BufferEmpty(nNo)) return FALSE;
 
-	for (int y = 0; y < gData.nTrayY; y++) {
-		for (int x = 0; x < gData.nTrayX; x++) {
+	for (int y = 0; y < BufferRows; y++) {
+		for (int x = 0; x < BufferCols; x++) {
 			if (gData.InfoBuffTray[nNo-1][y][x] > 0) { nTrayPosX = x; nTrayPosY = y; return TRUE; }
 		}
 	}
@@ -3228,9 +3239,9 @@ BOOL CSequenceMain::AngleTray1_Run()
 		if (g_objCommon.Check_Position(AX_ANGLE_STAGE1_Z, 2)) 
 		{			
 			int nCmNo = 0;
-			for(int nTrayPosY = 0; nTrayPosY < 3; nTrayPosY++)
+			for(int nTrayPosY = 0; nTrayPosY < gData.nTrayY; nTrayPosY++)
 			{
-				for(int nTrayPosX = 0; nTrayPosX < 4; nTrayPosX++)
+				for(int nTrayPosX = 0; nTrayPosX < gData.nTrayX; nTrayPosX++)
 				{
 					if(gData.InfoAngleTray[0][nTrayPosY][nTrayPosX] > 0)
 					{
@@ -3555,9 +3566,9 @@ BOOL CSequenceMain::AngleTray2_Run()
 		if (g_objCommon.Check_Position(AX_ANGLE_STAGE2_Z, 2)) 
 		{			
 			int nCmNo = 0;
-			for(int nTrayPosY = 0; nTrayPosY < 3; nTrayPosY++)
+			for(int nTrayPosY = 0; nTrayPosY < gData.nTrayY; nTrayPosY++)
 			{
-				for(int nTrayPosX = 0; nTrayPosX < 4; nTrayPosX++)
+				for(int nTrayPosX = 0; nTrayPosX < gData.nTrayX; nTrayPosX++)
 				{
 					if(gData.InfoAngleTray[1][nTrayPosY][nTrayPosX] > 0)
 					{
@@ -3738,6 +3749,8 @@ BOOL CSequenceMain::Btm1Picker_Run()
 	int nTaktZone = 6;		// Takt_Start, Takt_End
 	static int nB1pWorkTray = 0;				// 작업중인 Tray (1 ~ 2)
 	static int nB1PStartNo = 0, nB1PickNo = 0;	// Btm1 Picker 시작 번호(0~9), 열별 순번(0~4)
+	static Btm1Pick pick;
+	const bool splitTray = gData.nTrayX == 3 && gData.nTrayY == 5;
 	static int nB1pTrayPosY = 0;				// 작업중인 Tray 위치 Y (R04A:0 ~ 3, R04B:0 ~ 2, R04C:0 ~ 3)
 	static double dB1pTrayY = 0.0, dB1pX = 0.0,	dB1ScanpX = 0.0;// Y, X, Z 이동위치
 	static int	nB1pRow = 0, nB1pScanNo = 0, nB1pInspStageNo = 0;
@@ -3786,6 +3799,7 @@ BOOL CSequenceMain::Btm1Picker_Run()
 		break;
 
 	case 2:		// Angle Tray Y, Btm1 Picker X Move to Tray Down Position
+		if (splitTray && (!g_objCommon.Get_InfoBtm1PickerVacOn() || !g_objCommon.Get_InfoBtm1PickerClose())) break;
 		if ((nB1pWorkTray == 1 && m_nAngleTray2Case >= 30 && m_nAngleTray2Case < 53 && (nB1pRow == 0 && nB1pTrayPosY > 1)) ||
 			(nB1pWorkTray == 2 && m_nAngleTray1Case >= 30 && m_nAngleTray1Case < 53 && (nB1pRow == 0 && nB1pTrayPosY > 1))) return TRUE;	// Interlock Empty Tray 작업 중에는 픽업을 하지 않는다.
 
@@ -3797,9 +3811,16 @@ BOOL CSequenceMain::Btm1Picker_Run()
 		// Pick Position
 		if (Select_Btm1PickPos(nB1PStartNo)) 
 		{
-			Select_AngleTrayPos(nB1pWorkTray, nB1pTrayPosY, nB1pRow);
+			if (!Select_AngleTrayPos(nB1pWorkTray, nB1pTrayPosY, nB1pRow)) break;
 			if (nB1PStartNo > 3) nB1pRow = 1;
 			else				 nB1pRow = 0;
+			if (splitTray) {
+				if (!pick.Select(gData.InfoAngleTray[nB1pWorkTray-1][nB1pTrayPosY], gData.InfoBtm1Pick)) break;
+			} else {
+				pick.x = 0;
+				pick.first = 4 * nB1pRow;
+				pick.count = gData.nBtmPickQt;
+			}
 
 			// 잔량대응 인터락. Picker 두번째 열이 집을때 Tray Y가 2번째줄 이상이면 앞의 Stage가 Unload 위치로 완전히 빠져나가고 나서 움직여준다.
 			if (m_bBtm1ModulePick && nB1pTrayPosY > 0 && nB1pRow == 1) {
@@ -3816,6 +3837,7 @@ BOOL CSequenceMain::Btm1Picker_Run()
 				if (nB1pRow == 0) dB1pX = m_pMoveData->dBtm1PickerX[2];	//Stage2 L1 Position
 				if (nB1pRow == 1) dB1pX = m_pMoveData->dBtm1PickerX[3];	//Stage2 L2 Position
 			}
+			if (splitTray) dB1pX += pick.Offset() * m_pEquipData->dTrayPitchX;
 			g_objAJinAXL.Move_Absolute(AX_BTM1_PICKER_X, dB1pX);
 
 			if (nB1pWorkTray == 1 && m_nAngleTray1Case == 20) {
@@ -3866,19 +3888,19 @@ BOOL CSequenceMain::Btm1Picker_Run()
 			if ((nB1pRow == 1 && g_objCommon.Get_Btm1PickerDown(5)) ||
 				(nB1pRow == 0 && g_objCommon.Get_Btm1Picker2RowUp())) 
 			{
-				g_objCommon.Set_InfoBtm1PickerClose(INFO_STAGE, nB1pRow, nB1pWorkTray, nB1pTrayPosY);
+				g_objCommon.Set_InfoBtm1PickerClose(INFO_STAGE, nB1pRow, nB1pWorkTray, nB1pTrayPosY, splitTray ? pick.Mask() : 15);
 				//if (!m_tBtm1PickLoop.Waiting_Time(m_pEquipData->nDelayAdd[0])) break;	// Btm1 Delay
 				
-				g_objCommon.Set_InfoBtm1PickerVacOn(INFO_STAGE, nB1pRow, nB1pWorkTray, nB1pTrayPosY);
+				g_objCommon.Set_InfoBtm1PickerVacOn(INFO_STAGE, nB1pRow, nB1pWorkTray, nB1pTrayPosY, splitTray ? pick.Mask() : 15);
 				if (!m_tBtm1PickLoop.Waiting_Time(m_pEquipData->nDelayAdd[0])) break;
 
 				
 				m_nBtm1PickCase++; m_tBtm1PickLoop.Set_LoopTime(5000);
 
 				//////////Info Exchange//////////////////////////////////////////////////////////
-				int nTrayX = 0, nBtmX = 4 * nB1pRow;
+				int nTrayX = pick.x, nBtmX = pick.first;
 
-				for (int i = 0; i < gData.nBtmPickQt; i++) 
+				for (int i = 0; i < pick.count; i++)
 				{
 					gData.InfoBtm1Pick[nBtmX+i] = gData.InfoAngleTray[nB1pWorkTray-1][nB1pTrayPosY][nTrayX+i]; 
 					gData.InfoAngleTray[nB1pWorkTray-1][nB1pTrayPosY][nTrayX+i] = 0;
@@ -3923,7 +3945,7 @@ BOOL CSequenceMain::Btm1Picker_Run()
 
 			if (Check_Btm1PickerFull() || Check_AngleTrayEmpty(nB1pWorkTray)) 
 			{
-				if (Check_AngleTrayEmpty(nB1pWorkTray) || (nB1pTrayPosY + 1 >= gData.nTrayY)) // Tray Change 
+				if (Check_AngleTrayEmpty(nB1pWorkTray) || (!splitTray && nB1pTrayPosY + 1 >= gData.nTrayY)) // Tray Change
 				{	
 					nB1pTrayPosY = 0;
 					if (nB1pWorkTray == 1 && m_nAngleTray1Case == 20) { 
@@ -3934,7 +3956,7 @@ BOOL CSequenceMain::Btm1Picker_Run()
 				}
 
 				// R04B 모델은 마지막 라인을 집고 다음 트레이에서 나머지 한줄(Picker L2) 집을 준비를 한다. Tray 5x3
-				if (Check_Btm1PickerFull() || Check_LoadLotEnd(gData.nPNoBtm1Pick, 1)) 
+				if (splitTray || Check_Btm1PickerFull() || Check_LoadLotEnd(gData.nPNoBtm1Pick, 1))
 				{ 
 					nB1pTrayPosY++;					
 					m_nBtm1PickCase = 7; m_tBtm1PickLoop.Set_LoopTime(20000); 
@@ -3951,7 +3973,7 @@ BOOL CSequenceMain::Btm1Picker_Run()
 					if (nB1PStartNo > 3) nB1pRow = 1;
 					else				 nB1pRow = 0;
 				}
-				nB1pTrayPosY++;				
+				if (!splitTray || Check_AngleTrayLineEmpty(nB1pWorkTray, nB1pTrayPosY + 1)) ++nB1pTrayPosY;
 				m_nBtm1PickCase = 2; m_tBtm1PickLoop.Set_LoopTime(5000);			
 			}		
 		}
@@ -4379,7 +4401,7 @@ BOOL CSequenceMain::Btm1Picker_Run()
 				if (Select_Btm1PickPos(nB1PStartNo)) 
 				{	// Tray
 					
-					Select_AngleTrayPos(nB1pWorkTray, nB1pTrayPosY, nB1pRow);
+					if (!Select_AngleTrayPos(nB1pWorkTray, nB1pTrayPosY, nB1pRow)) break;
 					if (nB1PStartNo > 3) { nB1pRow = 1; }
 					else				 { nB1pRow = 0; }
 
@@ -4413,7 +4435,7 @@ BOOL CSequenceMain::Btm1Picker_Run()
 		break;
 	case 26:
 		{  //앞에 트레이 btm1 Line 1이 마지막 열을 집는 위치로 가면 그 다음 트레이를 btm1 picker line2 가 1번째 열을 집는 위치로 보낸다. 
-			if (nB1pWorkTray == 2 && m_nAngleTray2Case == 20 && nB1pRow == 0 && nB1pTrayPosY == 2)
+			if (!splitTray && nB1pWorkTray == 2 && m_nAngleTray2Case == 20 && nB1pRow == 0 && nB1pTrayPosY == 2)
 			{
 				if(!Check_LoadLotEndBtm1(gData.nPNoBtm1Pick+1, 0)){ //뒤에 트레이가 안올때는 스킵
 					if (m_nAngleTray1Case != 15) return TRUE;
@@ -4421,7 +4443,7 @@ BOOL CSequenceMain::Btm1Picker_Run()
 					m_nAngleTray1Case = 16;
 				}
 			}
-			if (nB1pWorkTray == 1 && m_nAngleTray1Case == 20 && nB1pRow == 0 && nB1pTrayPosY == 2){
+			if (!splitTray && nB1pWorkTray == 1 && m_nAngleTray1Case == 20 && nB1pRow == 0 && nB1pTrayPosY == 2){
 				if(!Check_LoadLotEndBtm1(gData.nPNoBtm1Pick+1, 1)){//뒤에 트레이가 안올때는 스킵
 					if (m_nAngleTray2Case != 15) return TRUE;
 					m_bBtm1ModulePick = TRUE;
@@ -6697,7 +6719,7 @@ BOOL CSequenceMain::Btm2Picker_Run()
 	case 25:	// Tray Check
 		if (g_objCommon.Check_Position(AX_BTM2_PICKER_Z, 0)) {
 			// 더이상 로드할께 없다 || 라인확인 || 현재 LOT 마지막 모듈이다 || 트레이가 꽉찼다
-			if (m_bUnloadLotEnd || (nB2pTrayPosY >= gData.nTrayY) ||
+			if (m_bUnloadLotEnd || (nB2pTrayPosY >= BufferRows) ||
 				Check_Btm2LoadEnd(gData.nPNoBuffTray[nB2pWorkTray-1])|| Check_BufferFull(nB2pWorkTray-1)) {
 
 				nB2pTrayPosY = 0;	// 초기화

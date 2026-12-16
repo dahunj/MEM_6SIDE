@@ -2755,7 +2755,7 @@ BOOL CCommon::Get_GoodTray2MasterSlaveOut()
 ///////////////////////////////////////////////////////////////////////////
 // 1. Info Btm1 Picker I/O ÇÔ¼ö
 
-void CCommon::Set_InfoBtm1PickerVacOn(int nPos, int nRow, int nNo, int nLine)
+void CCommon::Set_InfoBtm1PickerVacOn(int nPos, int nRow, int nNo, int nLine, int mask)
 {
 	if(gData.bUseDryRun)
 	{
@@ -2766,14 +2766,14 @@ void CCommon::Set_InfoBtm1PickerVacOn(int nPos, int nRow, int nNo, int nLine)
 
 	if (nPos == INFO_STAGE) {
 		//pInfo = Get_AngleTrayInfo(nNo, nLine);
-		if (nRow == 0) { pDY04->oBtm1PickerVac01 = TRUE; pDY04->oBtm1PickerAir01 = FALSE; }
-		if (nRow == 0) { pDY04->oBtm1PickerVac02 = TRUE; pDY04->oBtm1PickerAir02 = FALSE; }
-		if (nRow == 0) { pDY04->oBtm1PickerVac03 = TRUE; pDY04->oBtm1PickerAir03 = FALSE; }
-		if (nRow == 0) { pDY04->oBtm1PickerVac04 = TRUE; pDY04->oBtm1PickerAir04 = FALSE; }
-		if (nRow == 1) { pDY04->oBtm1PickerVac05 = TRUE; pDY04->oBtm1PickerAir05 = FALSE; }
-		if (nRow == 1) { pDY04->oBtm1PickerVac06 = TRUE; pDY04->oBtm1PickerAir06 = FALSE; }
-		if (nRow == 1) { pDY04->oBtm1PickerVac07 = TRUE; pDY04->oBtm1PickerAir07 = FALSE; }
-		if (nRow == 1) { pDY04->oBtm1PickerVac08 = TRUE; pDY04->oBtm1PickerAir08 = FALSE; }
+		if (nRow == 0 && (mask & 1)) { pDY04->oBtm1PickerVac01 = TRUE; pDY04->oBtm1PickerAir01 = FALSE; }
+		if (nRow == 0 && (mask & 2)) { pDY04->oBtm1PickerVac02 = TRUE; pDY04->oBtm1PickerAir02 = FALSE; }
+		if (nRow == 0 && (mask & 4)) { pDY04->oBtm1PickerVac03 = TRUE; pDY04->oBtm1PickerAir03 = FALSE; }
+		if (nRow == 0 && (mask & 8)) { pDY04->oBtm1PickerVac04 = TRUE; pDY04->oBtm1PickerAir04 = FALSE; }
+		if (nRow == 1 && (mask & 1)) { pDY04->oBtm1PickerVac05 = TRUE; pDY04->oBtm1PickerAir05 = FALSE; }
+		if (nRow == 1 && (mask & 2)) { pDY04->oBtm1PickerVac06 = TRUE; pDY04->oBtm1PickerAir06 = FALSE; }
+		if (nRow == 1 && (mask & 4)) { pDY04->oBtm1PickerVac07 = TRUE; pDY04->oBtm1PickerAir07 = FALSE; }
+		if (nRow == 1 && (mask & 8)) { pDY04->oBtm1PickerVac08 = TRUE; pDY04->oBtm1PickerAir08 = FALSE; }
 	}
 	if (nPos == INFO_PICK) {
 		pInfo = gData.InfoBtm1Pick;
@@ -2914,7 +2914,7 @@ BOOL CCommon::Check_Btm1PickerVacOn(int nSNo, int nLine, int nRow)
 	return TRUE;
 }
 
-void CCommon::Set_InfoBtm1PickerClose(int nPos, int nRow, int nNo, int nLine)
+void CCommon::Set_InfoBtm1PickerClose(int nPos, int nRow, int nNo, int nLine, int mask)
 {
 
 	DY_DATA_03 *pDY03 = g_objAJinAXL.Get_pDY03();
@@ -2922,14 +2922,14 @@ void CCommon::Set_InfoBtm1PickerClose(int nPos, int nRow, int nNo, int nLine)
 
 	if (nPos == INFO_STAGE) {
 		//pInfo = Get_AngleTrayInfo(nNo, nLine);
-		if (nRow == 0) { pDY03->oBtm1PickerOpen01 = FALSE; pDY03->oBtm1PickerClose01 = TRUE; }
-		if (nRow == 0) { pDY03->oBtm1PickerOpen02 = FALSE; pDY03->oBtm1PickerClose02 = TRUE; }
-		if (nRow == 0) { pDY03->oBtm1PickerOpen03 = FALSE; pDY03->oBtm1PickerClose03 = TRUE; }
-		if (nRow == 0) { pDY03->oBtm1PickerOpen04 = FALSE; pDY03->oBtm1PickerClose04 = TRUE; }
-		if (nRow == 1) { pDY03->oBtm1PickerOpen05 = FALSE; pDY03->oBtm1PickerClose05 = TRUE; }
-		if (nRow == 1) { pDY03->oBtm1PickerOpen06 = FALSE; pDY03->oBtm1PickerClose06 = TRUE; }
-		if (nRow == 1) { pDY03->oBtm1PickerOpen07 = FALSE; pDY03->oBtm1PickerClose07 = TRUE; }
-		if (nRow == 1) { pDY03->oBtm1PickerOpen08 = FALSE; pDY03->oBtm1PickerClose08 = TRUE; }
+		if (nRow == 0 && (mask & 1)) { pDY03->oBtm1PickerOpen01 = FALSE; pDY03->oBtm1PickerClose01 = TRUE; }
+		if (nRow == 0 && (mask & 2)) { pDY03->oBtm1PickerOpen02 = FALSE; pDY03->oBtm1PickerClose02 = TRUE; }
+		if (nRow == 0 && (mask & 4)) { pDY03->oBtm1PickerOpen03 = FALSE; pDY03->oBtm1PickerClose03 = TRUE; }
+		if (nRow == 0 && (mask & 8)) { pDY03->oBtm1PickerOpen04 = FALSE; pDY03->oBtm1PickerClose04 = TRUE; }
+		if (nRow == 1 && (mask & 1)) { pDY03->oBtm1PickerOpen05 = FALSE; pDY03->oBtm1PickerClose05 = TRUE; }
+		if (nRow == 1 && (mask & 2)) { pDY03->oBtm1PickerOpen06 = FALSE; pDY03->oBtm1PickerClose06 = TRUE; }
+		if (nRow == 1 && (mask & 4)) { pDY03->oBtm1PickerOpen07 = FALSE; pDY03->oBtm1PickerClose07 = TRUE; }
+		if (nRow == 1 && (mask & 8)) { pDY03->oBtm1PickerOpen08 = FALSE; pDY03->oBtm1PickerClose08 = TRUE; }
 	}
 	if (nPos == INFO_PICK) {
 		pInfo = gData.InfoBtm1Pick;

@@ -97,6 +97,8 @@
 
 #define MES_WAITTIME	10000
 
+enum { BufferRows = 3, BufferCols = 4 };
+
 ///////////////////////////////////////////////////////////////////////////////
 
 extern CString gsCurrentDir;	// 현재 프로젝트 폴더
