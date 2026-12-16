@@ -4,7 +4,6 @@
 #include "CMI8000.h"
 #include "CMI8000Dlg.h"
 #include "SequenceMain.h"
-#include "Btm1Pick.h"
 #include <math.h>
 
 #include "LogFile.h"
@@ -1160,6 +1159,30 @@ BOOL CSequenceMain::Select_AngleTrayPos(int nNo, int &nTrayPosY, int &nRow)
 	if (nTrayPosY == -1 || nRow == -1) return FALSE;
 
 	return TRUE;
+}
+
+// One Z stroke transfers a contiguous run into one four-head picker row.
+bool CSequenceMain::Btm1Pick::Select(const int *line, const int *picker)
+{
+	for (x = 0; x < 3 && line[x] <= 0; ++x) {}
+	for (first = 0; first < 8 && picker[first] > 0; ++first) {}
+	if (x == 3 || first == 8) return false;
+
+	count = 0;
+	while (x + count < 3 && first % 4 + count < 4 &&
+		line[x + count] > 0 && picker[first + count] == 0)
+		++count;
+	return count > 0;
+}
+
+int CSequenceMain::Btm1Pick::Offset() const
+{
+	return x - first % 4;
+}
+
+int CSequenceMain::Btm1Pick::Mask() const
+{
+	return ((1 << count) - 1) << (first % 4);
 }
 
 BOOL CSequenceMain::Select_Btm1PickPos(int &nPos)
