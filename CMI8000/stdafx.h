@@ -455,6 +455,20 @@ enum PORTNO
 	PORT2 = 1,
 };
 
+
+struct eBtm1Pick_Z
+{
+	enum eName
+	{
+		Ready = 0,
+		TrayDown = 1,
+		SpecularDown = 2,
+		InsStage = 3,
+		Angle = 4,
+		v3D = 5,
+	}; 
+};
+
 #define BTM1_PICKER_Z_Ready 0
 #define BTM1_PICKER_Z_TrayDown 1
 #define BTM1_PICKER_Z_BTM1SPDown 2

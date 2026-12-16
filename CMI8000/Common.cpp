@@ -1134,6 +1134,315 @@ void CCommon::Set_Btm1PickerRow2Down()
 	g_objAJinAXL.Write_Output(4);
 }
 
+
+void CCommon::Set_Btm1PickerDownMulti(int nSub, int nCnt)
+{
+	DY_DATA_03 *pDY03 = g_objAJinAXL.Get_pDY03();
+	DY_DATA_04 *pDY04 = g_objAJinAXL.Get_pDY04();
+
+	if (nSub == 1) 
+	{
+		if (nCnt > 0) pDY03->oBtm1PickerDown01 = TRUE;
+		if (nCnt > 1) pDY03->oBtm1PickerDown02 = TRUE;
+		if (nCnt > 2) pDY03->oBtm1PickerDown03 = TRUE;
+		if (nCnt > 3) pDY03->oBtm1PickerDown04 = TRUE;
+	}
+	else if (nSub == 2)
+	{
+		if (nCnt > 0) pDY03->oBtm1PickerDown02 = TRUE;
+		if (nCnt > 1) pDY03->oBtm1PickerDown03 = TRUE;
+		if (nCnt > 2) pDY03->oBtm1PickerDown04 = TRUE;
+	}
+	else if (nSub == 3) {
+		if (nCnt > 0) pDY03->oBtm1PickerDown03 = TRUE;
+		if (nCnt > 1) pDY03->oBtm1PickerDown04 = TRUE;
+	}
+	else if (nSub == 4) {
+		if (nCnt > 0) pDY03->oBtm1PickerDown04 = TRUE;
+	}
+
+	if (nSub == 5) 
+	{
+		if (nCnt > 0) pDY04->oBtm1PickerDown05 = TRUE;
+		if (nCnt > 1) pDY04->oBtm1PickerDown06 = TRUE;
+		if (nCnt > 2) pDY04->oBtm1PickerDown07 = TRUE;
+		if (nCnt > 3) pDY04->oBtm1PickerDown08 = TRUE;
+	}
+	else if (nSub == 6)
+	{
+		if (nCnt > 0) pDY04->oBtm1PickerDown06 = TRUE;
+		if (nCnt > 1) pDY04->oBtm1PickerDown07 = TRUE;
+		if (nCnt > 2) pDY04->oBtm1PickerDown08 = TRUE;
+	}
+	else if (nSub == 7)
+	{
+		if (nCnt > 0) pDY04->oBtm1PickerDown07 = TRUE;
+		if (nCnt > 1) pDY04->oBtm1PickerDown08 = TRUE;
+	}
+	else if (nSub == 8) 
+	{
+		if (nCnt > 0) pDY04->oBtm1PickerDown08 = TRUE;
+	}
+	g_objAJinAXL.Write_Output(3);
+}
+
+
+
+BOOL CCommon::Get_Btm1PickerDownMulti(int nSub, int nCnt)
+{
+	DX_DATA_03 *pDX03 = g_objAJinAXL.Get_pDX03();
+	DX_DATA_04 *pDX04 = g_objAJinAXL.Get_pDX04();
+
+	if (nSub == 1) {
+		if (nCnt > 0 && (pDX03->iBtm1PickerUp01 || !pDX03->iBtm1PickerDown01)) return FALSE;
+		if (nCnt > 1 && (pDX03->iBtm1PickerUp02 || !pDX03->iBtm1PickerDown02)) return FALSE;
+		if (nCnt > 2 && (pDX03->iBtm1PickerUp03 || !pDX03->iBtm1PickerDown03)) return FALSE;
+		if (nCnt > 3 && (pDX03->iBtm1PickerUp04 || !pDX03->iBtm1PickerDown04)) return FALSE;
+	}
+	else if (nSub == 2) {
+		if (nCnt > 0 && (pDX03->iBtm1PickerUp02 || !pDX03->iBtm1PickerDown02)) return FALSE;
+		if (nCnt > 1 && (pDX03->iBtm1PickerUp03 || !pDX03->iBtm1PickerDown03)) return FALSE;
+		if (nCnt > 2 && (pDX03->iBtm1PickerUp04 || !pDX03->iBtm1PickerDown04)) return FALSE;
+	}
+	else if (nSub == 3) {
+		if (nCnt > 0 && (pDX03->iBtm1PickerUp03 || !pDX03->iBtm1PickerDown03)) return FALSE;
+		if (nCnt > 1 && (pDX03->iBtm1PickerUp04 || !pDX03->iBtm1PickerDown04)) return FALSE;
+	}
+	else if (nSub == 4) {
+		if (nCnt > 0 && (pDX03->iBtm1PickerUp04 || !pDX03->iBtm1PickerDown04)) return FALSE;
+	}
+
+	if (nSub == 5) {
+		if (nCnt > 0 && (pDX04->iBtm1PickerUp05 || !pDX04->iBtm1PickerDown05)) return FALSE;
+		if (nCnt > 1 && (pDX04->iBtm1PickerUp06 || !pDX04->iBtm1PickerDown06)) return FALSE;
+		if (nCnt > 2 && (pDX04->iBtm1PickerUp07 || !pDX04->iBtm1PickerDown07)) return FALSE;
+		if (nCnt > 3 && (pDX04->iBtm1PickerUp08 || !pDX04->iBtm1PickerDown08)) return FALSE;
+	}
+	else if (nSub == 6) {
+		if (nCnt > 0 && (pDX04->iBtm1PickerUp06 || !pDX04->iBtm1PickerDown06)) return FALSE;
+		if (nCnt > 1 && (pDX04->iBtm1PickerUp07 || !pDX04->iBtm1PickerDown07)) return FALSE;
+		if (nCnt > 2 && (pDX04->iBtm1PickerUp08 || !pDX04->iBtm1PickerDown08)) return FALSE;
+	}
+	else if (nSub == 7) {
+		if (nCnt > 0 && (pDX04->iBtm1PickerUp07 || !pDX04->iBtm1PickerDown07)) return FALSE;
+		if (nCnt > 1 && (pDX04->iBtm1PickerUp08 || !pDX04->iBtm1PickerDown08)) return FALSE;
+	}
+	else if (nSub == 8) {
+		if (nCnt > 0 && (pDX04->iBtm1PickerUp08 || !pDX04->iBtm1PickerDown08)) return FALSE;
+	}	
+	return TRUE;
+}
+
+
+
+void CCommon::Set_Btm1PickerCloseMulti(int nSub, int nCnt)
+{
+	DY_DATA_03 *pDY03 = g_objAJinAXL.Get_pDY03();
+	DY_DATA_04 *pDY04 = g_objAJinAXL.Get_pDY04();
+
+	if (nSub == 1) 
+	{
+		if (nCnt > 0) pDY03->oBtm1PickerClose01 = TRUE;
+		if (nCnt > 1) pDY03->oBtm1PickerClose02 = TRUE;
+		if (nCnt > 2) pDY03->oBtm1PickerClose03 = TRUE;
+		if (nCnt > 3) pDY03->oBtm1PickerClose04 = TRUE;
+	}
+	else if (nSub == 2)
+	{
+		if (nCnt > 0) pDY03->oBtm1PickerClose02 = TRUE;
+		if (nCnt > 1) pDY03->oBtm1PickerClose03 = TRUE;
+		if (nCnt > 2) pDY03->oBtm1PickerClose04 = TRUE;
+	}
+	else if (nSub == 3) {
+		if (nCnt > 0) pDY03->oBtm1PickerClose03 = TRUE;
+		if (nCnt > 1) pDY03->oBtm1PickerClose04 = TRUE;
+	}
+	else if (nSub == 4) {
+		if (nCnt > 0) pDY03->oBtm1PickerClose04 = TRUE;
+	}
+
+	if (nSub == 5) 
+	{
+		if (nCnt > 0) pDY03->oBtm1PickerClose05 = TRUE;
+		if (nCnt > 1) pDY03->oBtm1PickerClose06 = TRUE;
+		if (nCnt > 2) pDY03->oBtm1PickerClose07 = TRUE;
+		if (nCnt > 3) pDY03->oBtm1PickerClose08 = TRUE;
+	}
+	else if (nSub == 6)
+	{
+		if (nCnt > 0) pDY03->oBtm1PickerClose06 = TRUE;
+		if (nCnt > 1) pDY03->oBtm1PickerClose07 = TRUE;
+		if (nCnt > 2) pDY03->oBtm1PickerClose08 = TRUE;
+	}
+	else if (nSub == 7)
+	{
+		if (nCnt > 0) pDY03->oBtm1PickerClose07 = TRUE;
+		if (nCnt > 1) pDY03->oBtm1PickerClose08 = TRUE;
+	}
+	else if (nSub == 8) 
+	{
+		if (nCnt > 0) pDY03->oBtm1PickerClose08 = TRUE;
+	}
+	g_objAJinAXL.Write_Output(3);
+}
+
+
+
+BOOL CCommon::Get_Btm1PickerCloseMulti(int nSub, int nCnt)
+{
+	DX_DATA_03 *pDX03 = g_objAJinAXL.Get_pDX03();
+	DX_DATA_04 *pDX04 = g_objAJinAXL.Get_pDX04();
+
+	if (nSub == 1) {
+		if (nCnt > 0 && (pDX03->iBtm1PickerExist01 || !pDX03->iBtm1PickerExist01)) return FALSE;
+		if (nCnt > 1 && (pDX03->iBtm1PickerExist02 || !pDX03->iBtm1PickerExist02)) return FALSE;
+		if (nCnt > 2 && (pDX03->iBtm1PickerExist03 || !pDX03->iBtm1PickerExist03)) return FALSE;
+		if (nCnt > 3 && (pDX03->iBtm1PickerExist04 || !pDX03->iBtm1PickerExist04)) return FALSE;
+	}
+	else if (nSub == 2) {
+		if (nCnt > 0 && (pDX03->iBtm1PickerExist02 || !pDX03->iBtm1PickerExist02)) return FALSE;
+		if (nCnt > 1 && (pDX03->iBtm1PickerExist03 || !pDX03->iBtm1PickerExist03)) return FALSE;
+		if (nCnt > 2 && (pDX03->iBtm1PickerExist04 || !pDX03->iBtm1PickerExist04)) return FALSE;
+	}
+	else if (nSub == 3) {
+		if (nCnt > 0 && (pDX03->iBtm1PickerExist03 || !pDX03->iBtm1PickerExist03)) return FALSE;
+		if (nCnt > 1 && (pDX03->iBtm1PickerExist04 || !pDX03->iBtm1PickerExist04)) return FALSE;
+	}
+	else if (nSub == 4) {
+		if (nCnt > 0 && (pDX03->iBtm1PickerExist04 || !pDX03->iBtm1PickerExist04)) return FALSE;
+	}
+
+	if (nSub == 5) {
+		if (nCnt > 0 && (pDX03->iBtm1PickerExist05 || !pDX03->iBtm1PickerExist05)) return FALSE;
+		if (nCnt > 1 && (pDX03->iBtm1PickerExist06 || !pDX03->iBtm1PickerExist06)) return FALSE;
+		if (nCnt > 2 && (pDX03->iBtm1PickerExist07 || !pDX03->iBtm1PickerExist07)) return FALSE;
+		if (nCnt > 3 && (pDX03->iBtm1PickerExist08 || !pDX03->iBtm1PickerExist08)) return FALSE;
+	}												   
+	else if (nSub == 6) {							   
+		if (nCnt > 0 && (pDX03->iBtm1PickerExist06 || !pDX03->iBtm1PickerExist06)) return FALSE;
+		if (nCnt > 1 && (pDX03->iBtm1PickerExist07 || !pDX03->iBtm1PickerExist07)) return FALSE;
+		if (nCnt > 2 && (pDX03->iBtm1PickerExist08 || !pDX03->iBtm1PickerExist08)) return FALSE;
+	}												  
+	else if (nSub == 7) {							   
+		if (nCnt > 0 && (pDX03->iBtm1PickerExist07 || !pDX03->iBtm1PickerExist07)) return FALSE;
+		if (nCnt > 1 && (pDX03->iBtm1PickerExist08 || !pDX03->iBtm1PickerExist08)) return FALSE;
+	}												   
+	else if (nSub == 8) {							   
+		if (nCnt > 0 && (pDX03->iBtm1PickerExist08 || !pDX03->iBtm1PickerExist08)) return FALSE;
+	}	
+	return TRUE;
+}
+
+
+void CCommon::Set_Btm1PickerVacOnMulti(int nSub, int nCnt)
+{
+	DY_DATA_03 *pDY03 = g_objAJinAXL.Get_pDY03();
+	DY_DATA_04 *pDY04 = g_objAJinAXL.Get_pDY04();
+
+	if (nSub == 1) 
+	{
+		if (nCnt > 0) pDY04->oBtm1PickerVac01 = TRUE;
+		if (nCnt > 1) pDY04->oBtm1PickerVac02 = TRUE;
+		if (nCnt > 2) pDY04->oBtm1PickerVac03 = TRUE;
+		if (nCnt > 3) pDY04->oBtm1PickerVac04 = TRUE;
+	}					  				
+	else if (nSub == 2)	  				
+	{					  				
+		if (nCnt > 0) pDY04->oBtm1PickerVac02 = TRUE;
+		if (nCnt > 1) pDY04->oBtm1PickerVac03 = TRUE;
+		if (nCnt > 2) pDY04->oBtm1PickerVac04 = TRUE;
+	}					  				
+	else if (nSub == 3) { 				
+		if (nCnt > 0) pDY04->oBtm1PickerVac03 = TRUE;
+		if (nCnt > 1) pDY04->oBtm1PickerVac04 = TRUE;
+	}					  				
+	else if (nSub == 4) { 				
+		if (nCnt > 0) pDY04->oBtm1PickerVac04 = TRUE;
+	}					  				
+						  				
+	if (nSub == 5) 		  				
+	{					  				
+		if (nCnt > 0) pDY04->oBtm1PickerVac05 = TRUE;
+		if (nCnt > 1) pDY04->oBtm1PickerVac06 = TRUE;
+		if (nCnt > 2) pDY04->oBtm1PickerVac07 = TRUE;
+		if (nCnt > 3) pDY04->oBtm1PickerVac08 = TRUE;
+	}					  				
+	else if (nSub == 6)	  				
+	{					  				
+		if (nCnt > 0) pDY04->oBtm1PickerVac06 = TRUE;
+		if (nCnt > 1) pDY04->oBtm1PickerVac07 = TRUE;
+		if (nCnt > 2) pDY04->oBtm1PickerVac08 = TRUE;
+	}					  				
+	else if (nSub == 7)	  				
+	{					  				
+		if (nCnt > 0) pDY04->oBtm1PickerVac07 = TRUE;
+		if (nCnt > 1) pDY04->oBtm1PickerVac08 = TRUE;
+	}					  				
+	else if (nSub == 8)   				
+	{					  				
+		if (nCnt > 0) pDY04->oBtm1PickerVac08 = TRUE;
+	}
+	g_objAJinAXL.Write_Output(3);
+}
+
+
+
+BOOL CCommon::Get_Btm1PickerVacOnMulti(int nSub, int nCnt)
+{
+	DX_DATA_03 *pDX03 = g_objAJinAXL.Get_pDX03();
+	DX_DATA_04 *pDX04 = g_objAJinAXL.Get_pDX04();
+
+	if (nSub == 1) 
+	{
+		if (nCnt > 0 && (pDX04->iBtm1PickerVac01 || !pDX04->iBtm1PickerVac01)) return FALSE;
+		if (nCnt > 1 && (pDX04->iBtm1PickerVac02 || !pDX04->iBtm1PickerVac02)) return FALSE;
+		if (nCnt > 2 && (pDX04->iBtm1PickerVac03 || !pDX04->iBtm1PickerVac03)) return FALSE;
+		if (nCnt > 3 && (pDX04->iBtm1PickerVac04 || !pDX04->iBtm1PickerVac04)) return FALSE;
+	}						 							
+	else if (nSub == 2) {	 
+		if (nCnt > 0 && (pDX04->iBtm1PickerVac02 || !pDX04->iBtm1PickerVac02)) return FALSE;
+		if (nCnt > 1 && (pDX04->iBtm1PickerVac03 || !pDX04->iBtm1PickerVac03)) return FALSE;
+		if (nCnt > 2 && (pDX04->iBtm1PickerVac04 || !pDX04->iBtm1PickerVac04)) return FALSE;
+	}						 
+	else if (nSub == 3) {	 
+		if (nCnt > 0 && (pDX04->iBtm1PickerVac03 || !pDX04->iBtm1PickerVac03)) return FALSE;
+		if (nCnt > 1 && (pDX04->iBtm1PickerVac04 || !pDX04->iBtm1PickerVac04)) return FALSE;
+	}						 
+	else if (nSub == 4) {	
+		if (nCnt > 0 && (pDX04->iBtm1PickerVac04 || !pDX04->iBtm1PickerVac04)) return FALSE;
+	}						 
+							
+	if (nSub == 5)
+	{		
+		if (nCnt > 0 && (pDX04->iBtm1PickerVac05 || !pDX04->iBtm1PickerVac05)) return FALSE;
+		if (nCnt > 1 && (pDX04->iBtm1PickerVac06 || !pDX04->iBtm1PickerVac06)) return FALSE;
+		if (nCnt > 2 && (pDX04->iBtm1PickerVac07 || !pDX04->iBtm1PickerVac07)) return FALSE;
+		if (nCnt > 3 && (pDX04->iBtm1PickerVac08 || !pDX04->iBtm1PickerVac08)) return FALSE;
+	}						
+	else if (nSub == 6) 
+	{	
+		if (nCnt > 0 && (pDX04->iBtm1PickerVac06 || !pDX04->iBtm1PickerVac06)) return FALSE;
+		if (nCnt > 1 && (pDX04->iBtm1PickerVac07 || !pDX04->iBtm1PickerVac07)) return FALSE;
+		if (nCnt > 2 && (pDX04->iBtm1PickerVac08 || !pDX04->iBtm1PickerVac08)) return FALSE;
+	}						
+	else if (nSub == 7)
+	{	
+		if (nCnt > 0 && (pDX04->iBtm1PickerVac07 || !pDX04->iBtm1PickerVac07)) return FALSE;
+		if (nCnt > 1 && (pDX04->iBtm1PickerVac08 || !pDX04->iBtm1PickerVac08)) return FALSE;
+	}						
+	else if (nSub == 8) 
+	{	
+		if (nCnt > 0 && (pDX04->iBtm1PickerVac08 || !pDX04->iBtm1PickerVac08)) return FALSE;
+	}	
+	return TRUE;
+}
+
+
+
+
+
+
+
 BOOL CCommon::Get_Btm1PickerDown(int nSub)
 {
 #ifdef EDITION_2ND
@@ -2169,6 +2478,8 @@ BOOL CCommon::Get_SortPicker1AllNotChk()
 	return FALSE;
 }
 
+
+
 void CCommon::Set_SortPicker1DownMulti(int nSub, int nCnt)
 {
 	DY_DATA_10 *pDY10 = g_objAJinAXL.Get_pDY10();
@@ -2921,7 +3232,7 @@ void CCommon::Set_InfoBtm1PickerClose(int nPos, int nRow, int nNo, int nLine)
 	int *pInfo = NULL;
 
 	if (nPos == INFO_STAGE) {
-		//pInfo = Get_AngleTrayInfo(nNo, nLine);
+		pInfo = Get_AngleTrayInfo(nNo, nLine);
 		if (nRow == 0) { pDY03->oBtm1PickerOpen01 = FALSE; pDY03->oBtm1PickerClose01 = TRUE; }
 		if (nRow == 0) { pDY03->oBtm1PickerOpen02 = FALSE; pDY03->oBtm1PickerClose02 = TRUE; }
 		if (nRow == 0) { pDY03->oBtm1PickerOpen03 = FALSE; pDY03->oBtm1PickerClose03 = TRUE; }

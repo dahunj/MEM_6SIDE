@@ -154,8 +154,8 @@ public:
 	BOOL Get_AnglePortMasterSlaveOut();
 
 	// 4. Btm1 Picker I/O 함수
-	void Set_Btm1Picker2RowUp();
-	BOOL Get_Btm1Picker2RowUp();
+	void Set_Btm1PickerRow2Up();
+	BOOL Get_Btm1PickerRow2Up();
  	void Set_Btm1PickerDown();		// ALL Down
 	void Set_Btm1PickerRow2Down();
  	BOOL Get_Btm1PickerDown(int nSub);
@@ -167,6 +167,13 @@ public:
 	void Set_Btm1PickerClose(int nSub);
 	BOOL Get_Btm1PickerClose(int nSub);
 	BOOL Get_Btm1PickerAllNotChk();	
+
+	void Set_Btm1PickerDownMulti(int nSub, int nCnt);
+	BOOL Get_Btm1PickerDownMulti(int nSub, int nCnt);
+	void Set_Btm1PickerCloseMulti(int nSub, int nCnt);
+	BOOL Get_Btm1PickerCloseMulti(int nSub, int nCnt);
+	void Set_Btm1PickerVacOnMulti(int nSub, int nCnt);
+	BOOL Get_Btm1PickerVacOnMulti(int nSub, int nCnt);
 
 	// 5. Inspection I/O 함수
 	void Set_InspectStage1VacOff(int nSub);
