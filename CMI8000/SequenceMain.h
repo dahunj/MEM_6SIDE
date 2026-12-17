@@ -214,7 +214,7 @@ private:
 
 	BOOL Check_AnglePortTrayEmpty();
 	BOOL Check_AngleTrayEmpty(int nNo=0);
-	BOOL Check_AngleTrayLineEmpty(int nNo, int nLine);
+	BOOL Check_AngleTrayLineEmpty(int nNo, int nLine, int &nX);
 	BOOL Check_Btm1PickerEmpty();
 	BOOL Check_InspetionEmpty(int nNo);
 	BOOL Check_Btm2PickerEmpty();
@@ -235,8 +235,8 @@ private:
 	BOOL Select_Top1ScanPos(int nPos, int nScanCnt);
 	BOOL Select_Top2ScanPos(int nPos, int nScanCnt);
 
-	BOOL Select_AngleTrayPos(int nNo, int &nTrayPosY, int &nRow);
-	BOOL Select_Btm1PickPos(int &nPos, int &nCnt, int nStgNo, int nY);
+	BOOL Select_AngleTrayPos(int nNo, int &nTrayPosX, int &nTrayPosY, int &nRow);
+	BOOL Select_Btm1PickPos(int &nPos, int &nCnt, int nStgNo, int &nY);
 	BOOL Select_Btm2PickPos(int &nPos);
 	BOOL Select_SortPickGoodPos(int nNo, int &nPos, int &nCnt);
 	BOOL Select_SortPickNgPos(int nNo, int &nPos, int &nCnt, BOOL bBuffer=FALSE);

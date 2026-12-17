@@ -1,7 +1,7 @@
 #pragma once
 
 
-struct eBtm1Pick
+struct eBtm1Pick_X
 {
 	enum eName
 	{
@@ -18,7 +18,21 @@ struct eBtm1Pick
 };
 
 
-struct eAngStage1_Y
+struct eBtm1Pick_Z
+{
+	enum eName
+	{
+		Ready = 0,
+		TrayDown = 1,
+		SpecularDown = 2,
+		InsStage = 3,
+		Angle = 4,
+		v3D = 5,
+	}; 
+};
+
+
+struct eAngStg1_Y
 {
 	enum eName
 	{
@@ -31,7 +45,7 @@ struct eAngStage1_Y
 };
 
 
-struct eAngStage2_Y
+struct eAngStg2_Y
 {
 	enum eName
 	{
@@ -42,3 +56,6 @@ struct eAngStage2_Y
 		Unload = 4,
 	};
 };
+
+
+

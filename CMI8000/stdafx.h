@@ -74,12 +74,12 @@
 #endif
 
 
-#define MAIN_VERSION	_T("V 3.7.0.6 MEM26")
+#define MAIN_VERSION	_T("V 3.8.0.0 MEM27")
 
 
 //---------------주석처리하면 SIMULATION-------------------------- 
-#define AJIN_BOARD_USE 
-#define LOT_BARCODE_USE
+//#define AJIN_BOARD_USE 
+//#define LOT_BARCODE_USE
 
 // 2~5호기 옵션
 #define EDITION_2ND 		// 2~5호기
@@ -455,19 +455,6 @@ enum PORTNO
 	PORT2 = 1,
 };
 
-
-struct eBtm1Pick_Z
-{
-	enum eName
-	{
-		Ready = 0,
-		TrayDown = 1,
-		SpecularDown = 2,
-		InsStage = 3,
-		Angle = 4,
-		v3D = 5,
-	}; 
-};
 
 #define BTM1_PICKER_Z_Ready 0
 #define BTM1_PICKER_Z_TrayDown 1

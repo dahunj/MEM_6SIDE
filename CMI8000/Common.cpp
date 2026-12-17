@@ -1215,6 +1215,7 @@ void CCommon::Set_Btm1PickerDownMulti(int nSub, int nCnt)
 		if (nCnt > 0) pDY04->oBtm1PickerDown08 = TRUE;
 	}
 	g_objAJinAXL.Write_Output(3);
+	g_objAJinAXL.Write_Output(4);
 }
 
 
@@ -1414,6 +1415,7 @@ void CCommon::Set_Btm1PickerVacOnMulti(int nSub, int nCnt)
 		if (nCnt > 0) pDY04->oBtm1PickerVac08 = TRUE;
 	}
 	g_objAJinAXL.Write_Output(3);
+	g_objAJinAXL.Write_Output(4);
 }
 
 

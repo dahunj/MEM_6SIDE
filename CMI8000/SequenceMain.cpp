@@ -14,6 +14,8 @@
 
 #include "WorkDlg.h"
 
+#include "EnumMoveData.h"
+
 CSequenceMain g_objSequenceMain;
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -915,10 +917,14 @@ BOOL CSequenceMain::Check_AngleTrayEmpty(int nNo)
 	return TRUE;
 }
 
-BOOL CSequenceMain::Check_AngleTrayLineEmpty(int nNo, int nLine)
+BOOL CSequenceMain::Check_AngleTrayLineEmpty(int nNo, int nLine, int &nX)
 {	
 	for (int x = 0; x < gData.nTrayX; x++) {
-		if (gData.InfoAngleTray[nNo-1][nLine-1][x] > 0) return FALSE;
+		if (gData.InfoAngleTray[nNo-1][nLine-1][x] > 0) 
+		{
+			nX = x;
+			return FALSE;
+		}
 	}
 	return TRUE;
 }
@@ -997,7 +1003,7 @@ BOOL CSequenceMain::Check_Btm1PickerFull()
 			if (gData.InfoBtm1Pick[i] <= 0) return FALSE;
 		return TRUE;
 	}
-	
+	return FALSE;
 }
 
 BOOL CSequenceMain::Check_BufferFull(int nNo)
@@ -1148,14 +1154,14 @@ BOOL CSequenceMain::Select_Top2ScanPos(int nPos, int nScanCnt)
 	return FALSE;
 }
 
-BOOL CSequenceMain::Select_AngleTrayPos(int nNo, int &nTrayPosY, int &nRow)
+BOOL CSequenceMain::Select_AngleTrayPos(int nNo, int &nTrayPosX, int &nTrayPosY, int &nRow)
 {
 	nTrayPosY = nRow = -1;
 	if (Check_AngleTrayEmpty()) return FALSE;
 
 	for (int y = 0; y < gData.nTrayY; y++) 
 	{
-		if (!Check_AngleTrayLineEmpty(nNo, y + 1)) 
+		if (!Check_AngleTrayLineEmpty(nNo, y + 1, nTrayPosX)) 
 		{
 			nTrayPosY = y; 
 			nRow = y % 2;
@@ -1167,10 +1173,12 @@ BOOL CSequenceMain::Select_AngleTrayPos(int nNo, int &nTrayPosY, int &nRow)
 	return TRUE;
 }
 
-BOOL CSequenceMain::Select_Btm1PickPos(int &nPos, int &nCnt, int nStgNo, int nY)
+BOOL CSequenceMain::Select_Btm1PickPos(int &nPos, int &nCnt, int nStgNo, int &nY)
 {
 	//기존 : 트레이와 피커의 첫번쨰 위치를 맞췄다 
 	//변경 : Picker가 트레이의 어느 Column 이든 갈 수 있다 
+
+	nPos = -1; nCnt = 0;
 	if (gData.nTrayX == 3 && gData.nTrayY == 5) 
 	{
 		for (int i = 0; i < 8; ++i)
@@ -1183,13 +1191,25 @@ BOOL CSequenceMain::Select_Btm1PickPos(int &nPos, int &nCnt, int nStgNo, int nY)
 		}			
 	}
 
-	for (int j = nPos; j < 3; j++)
-	{ 
-		if (gData.InfoAngleTray[nStgNo - 1][nY][j] > 0 ) nCnt++;
-		else break;
-	}
-	if (nPos == -1 || nCnt == 0) return FALSE;
+	int nPosTemp = 0;
+	if(nPos > (gData.nBtmPickQt-1)) nPosTemp = nPos - gData.nBtmPickQt;
+	else nPosTemp = nPos;
 
+	for (int j = 0; j < gData.nTrayX; j++)
+	{ 
+		if (gData.InfoAngleTray[nStgNo - 1][nY][j] > 0 )
+		{
+			nCnt++;
+			if(nCnt >= gData.nBtmPickQt - nPosTemp ) break;
+		}		
+	}
+	if(nPosTemp > -1 && nCnt == 0 )
+	{
+		nY++;
+	}
+
+	if (nPosTemp == -1 || nCnt == 0) return FALSE;
+	return TRUE;
 }
 
 BOOL CSequenceMain::Select_Btm2PickPos(int &nPos)
@@ -3270,7 +3290,7 @@ BOOL CSequenceMain::AngleTray1_Run()
 	case 15:	// Wait for Stage2
 		if (m_nAngleTray2Case > 23)	
 		{	// Btm1 Picker CM Loading
-			if(m_bBtm1ModulePick) g_objCommon.Set_Btm1Picker2RowUp(); // Btm1 Picker Line 1이 마지막 열을 Pick 할때 뒤에 트레이가 미리 올때 Btm1 실린더가 내려와 있으면 부딪힌다. 
+			if(m_bBtm1ModulePick) g_objCommon.Set_Btm1PickerRow2Up(); // Btm1 Picker Line 1이 마지막 열을 Pick 할때 뒤에 트레이가 미리 올때 Btm1 실린더가 내려와 있으면 부딪힌다. 
 			m_nAngleTray1Case++;m_tAngleTray1Loop.Set_LoopTime(20000);
 			m_tAngleTray1Loop.Takt_Start(nTaktZone, 15);
 			m_tAngleTray1Loop.Takt_End(nTaktZone, 15);
@@ -3280,7 +3300,7 @@ BOOL CSequenceMain::AngleTray1_Run()
 		return TRUE;
 
 	case 16:	// Y Axis Move to Btm1 Picker L1 Position
-		if(!g_objCommon.Get_Btm1Picker2RowUp() && m_bBtm1ModulePick){ g_objCommon.Set_Btm1Picker2RowUp(); break;}
+		if(!g_objCommon.Get_Btm1PickerRow2Up() && m_bBtm1ModulePick){ g_objCommon.Set_Btm1PickerRow2Up(); break;}
 		
 		if (g_objCommon.Check_Position(AX_ANGLE_STAGE1_Z, 2) ) 
 		{
@@ -3596,7 +3616,7 @@ BOOL CSequenceMain::AngleTray2_Run()
 	case 15:	// Wait for Stage1
 		if (m_nAngleTray1Case > 23)	
 		{	// Btm1 Picker CM Loading
-			if(m_bBtm1ModulePick) g_objCommon.Set_Btm1Picker2RowUp();
+			if(m_bBtm1ModulePick) g_objCommon.Set_Btm1PickerRow2Up();
 			m_nAngleTray2Case++;m_tAngleTray2Loop.Set_LoopTime(20000);
 			m_tAngleTray2Loop.Takt_Start(nTaktZone, 15);
 			m_tAngleTray2Loop.Takt_End(nTaktZone, 15);
@@ -3606,7 +3626,7 @@ BOOL CSequenceMain::AngleTray2_Run()
 		
 
 	case 16:	// Y Axis Move to Btm1 Picker L1 Position
-		if(!g_objCommon.Get_Btm1Picker2RowUp() && m_bBtm1ModulePick) { g_objCommon.Set_Btm1Picker2RowUp(); break;}
+		if(!g_objCommon.Get_Btm1PickerRow2Up() && m_bBtm1ModulePick) { g_objCommon.Set_Btm1PickerRow2Up(); break;}
 		
 		if (g_objCommon.Check_Position(AX_ANGLE_STAGE2_Z, 2)) 
 		{ //btm1 실린더 line2 up 상태여야 충돌 안함 
@@ -3761,7 +3781,7 @@ BOOL CSequenceMain::Btm1Picker_Run()
 	int nTaktZone = 6;		// Takt_Start, Takt_End
 	static int nB1pWorkTray = 0;				// 작업중인 Tray (1 ~ 2)
 	static int nB1PStartNo = 0, nB1PickNo = 0;	// Btm1 Picker 시작 번호(0~9), 열별 순번(0~4)
-	static int nB1pTrayPosY = 0;				// 작업중인 Tray 위치 Y (R04A:0 ~ 3, R04B:0 ~ 2, R04C:0 ~ 3)
+	static int nB1pTrayPosY = 0, nB1pTrayPosX = 0;				// 작업중인 Tray 위치 Y 
 	static double dB1pTrayY = 0.0, dB1pX = 0.0,	dB1ScanpX = 0.0;// Y, X, Z 이동위치
 	static int	nB1pRow = 0, nB1pScanNo = 0, nB1pInspStageNo = 0;
 	static int	nB1INo1 = 0, nB1INo2 = 0, nB1INo3 = 0, nB1INo4 = 0, nB1INo5 = 0, nB1INo6 = 0, nB1INo7 = 0, nB1INo8 = 0;;	// 검사할때 피커 번호
@@ -3769,7 +3789,7 @@ BOOL CSequenceMain::Btm1Picker_Run()
 	static BOOL bAngleGo1 = FALSE, bAngleGo2 = FALSE;
 	static int nPNo = 0;
 	static bool	bSplitTray = FALSE;
-	static int	nBtm1PickCnt = 0;
+	static int	nB1PickCnt = 0;
 
 	switch (m_nBtm1PickCase) {
 	case 0:		// Wait for Angle Tray L1 Position
@@ -3783,15 +3803,15 @@ BOOL CSequenceMain::Btm1Picker_Run()
 		if(!g_objAJinAXL.Is_Done(AX_BTM1_PICKER_Z)) break;
 		if(!m_tBtm1PickLoop.Waiting_Time(100)) break;
 		
-		if(!g_objCommon.Get_Btm1PickerCloseMulti(nB1PStartNo, nBtm1PickCnt)) break; 
-		if(!g_objCommon.Get_Btm1PickerVacOnMulti(nB1PStartNo, nBtm1PickCnt)) break;	  
-		if ((g_objCommon.Check_Position(AX_BTM1_PICKER_X, 0) || g_objCommon.Check_Position(AX_BTM1_PICKER_X, 1) ||
-			g_objCommon.Check_Position(AX_BTM1_PICKER_X, 2) || g_objCommon.Check_Position(AX_BTM1_PICKER_X, 3)) && 
-			g_objCommon.Check_Position(AX_BTM1_PICKER_P1, 0) && g_objCommon.Check_Position(AX_BTM1_PICKER_P2, 0))
+		if(!g_objCommon.Get_InfoBtm1PickerClose()) break; 
+		if(!g_objCommon.Get_InfoBtm1PickerVacOn()) break;	  
+		if ((g_objCommon.Check_Position(AX_BTM1_PICKER_X, 0) || g_objCommon.Check_Position(AX_BTM1_PICKER_X, 1) 
+			|| g_objCommon.Check_Position(AX_BTM1_PICKER_X, 2) || g_objCommon.Check_Position(AX_BTM1_PICKER_X, 3)) 
+			&& g_objCommon.Check_Position(AX_BTM1_PICKER_P1, 0) && g_objCommon.Check_Position(AX_BTM1_PICKER_P2, 0))
 		{
 			if (m_nAngleTray1Case != 20 && m_nAngleTray2Case != 20) break;	// 인터락
-			if(bAngleGo1) { m_nAngleTray1Case = 21;	bAngleGo1 = FALSE; }
-			if(bAngleGo2) { m_nAngleTray2Case = 21;	bAngleGo2 = FALSE;}
+			if (bAngleGo1) { m_nAngleTray1Case = 21;	bAngleGo1 = FALSE; }
+			if (bAngleGo2) { m_nAngleTray2Case = 21;	bAngleGo2 = FALSE;}
 
 			if(m_nAngleTray1Case >= 21)
 			{
@@ -3817,15 +3837,16 @@ BOOL CSequenceMain::Btm1Picker_Run()
 			(nB1pWorkTray == 2 && m_nAngleTray1Case >= 30 && m_nAngleTray1Case < 53 && (nB1pRow == 0 && nB1pTrayPosY > 1))) return TRUE;	// Interlock Empty Tray 작업 중에는 픽업을 하지 않는다.
 				
 		if (!g_objCommon.Check_Position(AX_BTM1_PICKER_Z, eBtm1Pick_Z::Ready) ) break;
-		if(!g_objCommon.Get_Btm1PickerCloseMulti(nB1PStartNo, nBtm1PickCnt)) break; 
-		if(!g_objCommon.Get_Btm1PickerVacOnMulti(nB1PStartNo, nBtm1PickCnt)) break;
+		
+		if(!g_objCommon.Get_InfoBtm1PickerClose()) break; 
+		if(!g_objCommon.Get_InfoBtm1PickerVacOn()) break;
 
 		if ((nB1pWorkTray == 1 && !g_objAJinAXL.Is_Done(AX_ANGLE_STAGE1_Y)) ||
 			(nB1pWorkTray == 2 && !g_objAJinAXL.Is_Done(AX_ANGLE_STAGE2_Y))) break;
 		// Pick Position
-		if (Select_Btm1PickPos(nB1PStartNo, nBtm1PickCnt, nB1pWorkTray, nB1pTrayPosY)) 
+		if (Select_Btm1PickPos(nB1PStartNo, nB1PickCnt, nB1pWorkTray, nB1pTrayPosY)) 
 		{			
-			if (!Select_AngleTrayPos(nB1pWorkTray, nB1pTrayPosY, nB1pRow)) break;
+			if (!Select_AngleTrayPos(nB1pWorkTray, nB1pTrayPosX, nB1pTrayPosY, nB1pRow)) break;
 			if (nB1PStartNo > 3) nB1pRow = 1;
 			else				 nB1pRow = 0;
 			
@@ -3836,26 +3857,28 @@ BOOL CSequenceMain::Btm1Picker_Run()
 			}
 			
 			// 0: Stage1 L1, 1:Stage1 L2, 2:Stage2 L1, 3:Stage2 L2
-			if (nB1pWorkTray == 1) {
-				if (nB1pRow == 0) dB1pX = m_pMoveData->dBtm1PickerX[0];	//Stage1 L1 Position
-				if (nB1pRow == 1) dB1pX = m_pMoveData->dBtm1PickerX[1];	//Stage1 L2 Position
+			if (nB1pWorkTray == 1) 
+			{
+				if (nB1pRow == 0) dB1pX = m_pMoveData->dBtm1PickerX[eBtm1Pick_X::Ang1L1] - nB1PStartNo * m_pEquipData->dTrayPitchX   ;	//Stage1 L1 Position
+				if (nB1pRow == 1) dB1pX = m_pMoveData->dBtm1PickerX[eBtm1Pick_X::Ang1L2] - nB1PStartNo * m_pEquipData->dTrayPitchX ;	//Stage1 L2 Position
 			}
-			if (nB1pWorkTray == 2) {
-				if (nB1pRow == 0) dB1pX = m_pMoveData->dBtm1PickerX[2];	//Stage2 L1 Position
-				if (nB1pRow == 1) dB1pX = m_pMoveData->dBtm1PickerX[3];	//Stage2 L2 Position
-			}
-			
+			if (nB1pWorkTray == 2) 
+			{
+				if (nB1pRow == 0) dB1pX = m_pMoveData->dBtm1PickerX[eBtm1Pick_X::Ang2L1] - nB1PStartNo * m_pEquipData->dTrayPitchX;	//Stage2 L1 Position
+				if (nB1pRow == 1) dB1pX = m_pMoveData->dBtm1PickerX[eBtm1Pick_X::Ang2L2] - nB1PStartNo * m_pEquipData->dTrayPitchX;	//Stage2 L2 Position
+			}			
 			g_objAJinAXL.Move_Absolute(AX_BTM1_PICKER_X, dB1pX);
 
-			if (nB1pWorkTray == 1 && m_nAngleTray1Case == 20) {
-				dB1pTrayY = m_pMoveData->dAngleStage1Y[2+nB1pRow] + nB1pTrayPosY * m_pEquipData->dTrayPitchY;
+			if (nB1pWorkTray == 1 && m_nAngleTray1Case == 20) 
+			{
+				dB1pTrayY = m_pMoveData->dAngleStage1Y[(int)eAngStg1_Y::Btm1L1+nB1pRow] + nB1pTrayPosY * m_pEquipData->dTrayPitchY;
 				g_objAJinAXL.Move_Absolute(AX_ANGLE_STAGE1_Y, dB1pTrayY);
 			}
-			if (nB1pWorkTray == 2 && m_nAngleTray2Case == 20) {
-				dB1pTrayY = m_pMoveData->dAngleStage2Y[2+nB1pRow] + nB1pTrayPosY * m_pEquipData->dTrayPitchY;
+			if (nB1pWorkTray == 2 && m_nAngleTray2Case == 20)
+			{
+				dB1pTrayY = m_pMoveData->dAngleStage2Y[(int)eAngStg2_Y::Btm1L1+nB1pRow] + nB1pTrayPosY * m_pEquipData->dTrayPitchY;
 				g_objAJinAXL.Move_Absolute(AX_ANGLE_STAGE2_Y, dB1pTrayY);
-			}
-		
+			}		
 			m_tBtm1PickLoop.Takt_Start(nTaktZone, 2);
 			m_nBtm1PickCase++; m_tBtm1PickLoop.Set_LoopTime(10000);
 
@@ -3880,13 +3903,14 @@ BOOL CSequenceMain::Btm1Picker_Run()
 				
 				if (nB1pRow == 0)
 				{	
-					g_objCommon.Set_Btm1PickerDownMulti(nB1PStartNo, nBtm1PickCnt);
+					g_objCommon.Set_Btm1PickerDownMulti(nB1PStartNo + 1, nB1PickCnt);
 					g_objCommon.Set_Btm1PickerRow2Up();
 				}
 				if (nB1pRow == 1)
 				{
-					g_objCommon.Set_Btm1PickerDownMulti(nB1PStartNo, nBtm1PickCnt);
+					g_objCommon.Set_Btm1PickerDownMulti(nB1PStartNo + 1, nB1PickCnt);
 					//g_objCommon.Set_Btm1PickerRow2Down();
+					g_objCommon.Set_Btm1PickerRow1Up();
 				}												
 				m_nBtm1PickCase++; m_tBtm1PickLoop.Set_LoopTime(5000);
 
@@ -3896,45 +3920,42 @@ BOOL CSequenceMain::Btm1Picker_Run()
 		}
 		break;
 	case 4:		// Btm1 Picker Grip Close
-		if (g_objCommon.Check_Position(AX_BTM1_PICKER_Z, BTM1_PICKER_Z_TrayDown) && g_objCommon.Get_Btm1PickerDownMulti(nB1PStartNo, nBtm1PickCnt)) 
+		if (g_objCommon.Check_Position(AX_BTM1_PICKER_Z, eBtm1Pick_Z::TrayDown) && g_objCommon.Get_Btm1PickerDownMulti(nB1PStartNo+1, nB1PickCnt)) 
 		{			
-			if ((nB1pRow == 1 && g_objCommon.Get_Btm1PickerDown(5)) ||
+			if ((nB1pRow == 1 && g_objCommon.Get_Btm1PickerRow1Up()) ||
 				(nB1pRow == 0 && g_objCommon.Get_Btm1PickerRow2Up())) 
 			{
-				g_objCommon.Set_Btm1PickerCloseMulti(nB1PStartNo, nBtm1PickCnt);
-				g_objCommon.Set_Btm1PickerVacOnMulti(nB1PStartNo, nBtm1PickCnt);
+				g_objCommon.Set_Btm1PickerCloseMulti(nB1PStartNo, nB1PickCnt);
+				g_objCommon.Set_Btm1PickerVacOnMulti(nB1PStartNo, nB1PickCnt);
 				
 				if (!m_tBtm1PickLoop.Waiting_Time(m_pEquipData->nDelayAdd[0])) break;
 				m_nBtm1PickCase++; m_tBtm1PickLoop.Set_LoopTime(5000);
 				
 				//////////Info Exchange/////////////
-				int nTrayX = 0, nBtmX = 4 * nB1pRow;
-
-				for (int i = 0; i < gData.nBtmPickQt; i++) 
+				for (int i = nB1PStartNo; i < nB1PStartNo + nB1PickCnt; i++)
 				{
-					gData.InfoBtm1Pick[nBtmX+i] = gData.InfoAngleTray[nB1pWorkTray-1][nB1pTrayPosY][nTrayX+i]; 
-					gData.InfoAngleTray[nB1pWorkTray-1][nB1pTrayPosY][nTrayX+i] = 0;
-					gData.nTNoBtm1Pick[nBtmX+i] = gData.nTNoAngleTray[nB1pWorkTray-1];
+					gData.InfoBtm1Pick[i] = gData.InfoAngleTray[nB1pWorkTray-1][nB1pTrayPosY][nB1pTrayPosX + (i - nB1PStartNo)];
+					gData.InfoAngleTray[nB1pWorkTray-1][nB1pTrayPosY][nB1pTrayPosX + (i - nB1PStartNo)] = 0;
+					gData.nTNoBtm1Pick[i] = gData.nTNoAngleTray[nB1pWorkTray-1];
 
 					// Tray 상단부터 모듈 적재된다.
-					gData.nCNoBtm1Pick[nBtmX+i] = (gData.InfoBtm1Pick[nBtmX+i] > 0 ? ((gData.nTrayY - 1 - nB1pTrayPosY) * gData.nTrayX + nTrayX + i + 1) : 0);
+					gData.nCNoBtm1Pick[i] = (gData.InfoBtm1Pick[i] > 0 ? ((gData.nTrayY - 1 - nB1pTrayPosY) * gData.nTrayX + nB1pTrayPosX + (i - nB1PStartNo) + 1) : 0);
 
-					g_objLogFile.Save_PositionLog(gData.nPNoAngleTray[nB1pWorkTray - 1], gData.nTNoAngleTray[nB1pWorkTray - 1], gData.nCNoBtm1Pick[nBtmX+i]
-						, AX_BTM1_PICKER_Z, BTM1_PICKER_Z_TrayDown );
+					g_objLogFile.Save_PositionLog(gData.nPNoAngleTray[nB1pWorkTray - 1], gData.nTNoAngleTray[nB1pWorkTray - 1], gData.nCNoBtm1Pick[i]
+					, AX_BTM1_PICKER_Z, BTM1_PICKER_Z_TrayDown );
 
 					//모듈트랙킹
 					int nPNo = gData.nPNoAngleTray[nB1pWorkTray-1] - 1;
 					int nTNo = gData.nTNoAngleTray[nB1pWorkTray-1] - 1;
-					int nCNo = gData.nCNoBtm1Pick[nBtmX+i] - 1;
+					int nCNo = gData.nCNoBtm1Pick[i] - 1;
 					if (nCNo > -1) 
 					{
 						gData.nCmJigNo[nPNo][nTNo][nCNo][ANGLE_STAGE] = nB1pWorkTray;	// Stage No.
-						gData.nCmJigNo[nPNo][nTNo][nCNo][BTM1_PICK]   = nBtmX + i + 1;	// Btm1 Jig No.
+						gData.nCmJigNo[nPNo][nTNo][nCNo][BTM1_PICK]   = i + 1;	// Btm1 Jig No.
 					}
-				}
+				}				
 				gData.nPNoBtm1Pick = gData.nPNoAngleTray[nB1pWorkTray-1];
-				///////////////////////////////////////////////////////////////
-			
+				///////////////////////////////////////////////////////////////			
 			}
 		}
 		break;
@@ -3956,13 +3977,17 @@ BOOL CSequenceMain::Btm1Picker_Run()
 
 			if (Check_Btm1PickerFull() || Check_AngleTrayEmpty(nB1pWorkTray)) 
 			{
-				if (Check_AngleTrayEmpty(nB1pWorkTray) || (nB1pTrayPosY + 1 >= gData.nTrayY)) // Tray Change 
+				if (Check_AngleTrayEmpty(nB1pWorkTray))//if (Check_AngleTrayEmpty(nB1pWorkTray) || (nB1pTrayPosY + 1 >= gData.nTrayY)) // Tray Change 
 				{	
 					nB1pTrayPosY = 0;
-					if (nB1pWorkTray == 1 && m_nAngleTray1Case == 20) { 
-						nB1pWorkTray = 0; bAngleGo1 = TRUE; }
-					if (nB1pWorkTray == 2 && m_nAngleTray2Case == 20) { 
-						nB1pWorkTray = 0; bAngleGo2 = TRUE; }					
+					if (nB1pWorkTray == 1 && m_nAngleTray1Case == 20) 
+					{ 
+						nB1pWorkTray = 0; bAngleGo1 = TRUE;
+					}
+					if (nB1pWorkTray == 2 && m_nAngleTray2Case == 20)
+					{ 
+						nB1pWorkTray = 0; bAngleGo2 = TRUE;
+					}					
 				}
 				
 				if (Check_Btm1PickerFull() || Check_LoadLotEnd(gData.nPNoBtm1Pick, 1)) 
@@ -3972,24 +3997,24 @@ BOOL CSequenceMain::Btm1Picker_Run()
 				}
 				else
 				{ 					
+					g_objCommon.Move_Position(AX_BTM1_PICKER_X, eBtm1Pick_X::Ang1L1);
 					m_nBtm1PickCase = 1; m_tBtm1PickLoop.Set_LoopTime(20000); 
 				}
 			} 
 			else 
 			{
-				if (Select_Btm1PickPos(nB1PStartNo)) 
+				if (Select_Btm1PickPos(nB1PStartNo, nB1PickCnt, nB1pWorkTray, nB1pTrayPosY)) 
 				{
 					if (nB1PStartNo > 3) nB1pRow = 1;
 					else				 nB1pRow = 0;
-				}
-				nB1pTrayPosY++;				
+				}											
 				m_nBtm1PickCase = 2; m_tBtm1PickLoop.Set_LoopTime(5000);			
 			}		
 		}
 		break;
 	case 7:		// X Axis Move To Btm1 Inspection Position
-		if ( g_objCommon.Check_Position(AX_BTM1_PICKER_Z, 0) && g_objCommon.Get_Btm1PickerCloseMulti(nB1PStartNo, nBtm1PickCnt) 
-			&& g_objCommon.Get_Btm1PickerVacOnMulti(nB1PStartNo, nBtm1PickCnt) )
+		if ( g_objCommon.Check_Position(AX_BTM1_PICKER_Z, 0) && g_objCommon.Get_InfoBtm1PickerClose() 
+			&& g_objCommon.Get_InfoBtm1PickerVacOn())
 		{
 			if(!m_tBtm1PickLoop.Waiting_Time(100)) break;
 			int nBtmX = 4 * nB1pRow;
@@ -4073,10 +4098,8 @@ BOOL CSequenceMain::Btm1Picker_Run()
 			&& g_objCommon.Check_Position(AX_BTM1_PICKER_P1, 0) && g_objCommon.Check_Position(AX_BTM1_PICKER_P2, 0)
 			&& g_objCommon.Get_Btm1PickerDown(0) && g_objCommon.Check_Position(AX_BTM1_SHIFT_Y, 0) ) 
 		{
-			//nB1pScanNo++;
-			
-
-			if (gData.bReload[1]) {
+			if (gData.bReload[1])
+			{
 				nB1pScanNo=0; gData.bReload[1] = FALSE;
 			}
 			if (nB1pScanNo > 3) { //gData.nScanCnt
@@ -4090,10 +4113,8 @@ BOOL CSequenceMain::Btm1Picker_Run()
 				if (Select_BtmScanPos(AUTO_VISION_BTM1, nB1pScanNo)) 
 				{					
 					dB1pX = m_pMoveData->dBtm1PickerX[4] - nB1pScanNo * m_pEquipData->dTrayPitchX;	// Btm1 Inspect
-
 					g_objAJinAXL.Move_Absolute(AX_BTM1_PICKER_X, dB1pX);			
-					g_objCommon.Move_Position(AX_BTM1_PICKER_Z, 2);	// Btm1 SP Down
-														
+					g_objCommon.Move_Position(AX_BTM1_PICKER_Z, 2);	// Btm1 SP Down														
 					m_nBtm1PickCase = 9; m_tBtm1PickLoop.Set_LoopTime(10000);
 				} 
 				else 
@@ -4107,25 +4128,19 @@ BOOL CSequenceMain::Btm1Picker_Run()
 		if (g_objAJinAXL.Is_MoveDone(AX_BTM1_PICKER_X, dB1pX)  && (g_objCommon.Check_Position(AX_BTM1_PICKER_Z, 0) || g_objCommon.Check_Position(AX_BTM1_PICKER_Z, 4) )
 			&& g_objCommon.Check_Position(AX_BTM1_SHIFT_Y, 0)) 
 		{
-
 			int nBtmX = 4 * nB1pRow;
 			g_objLogFile.Save_PositionLog(gData.nPNoBtm1Pick, gData.nTNoBtm1Pick[nBtmX], -1, AX_BTM1_PICKER_Z, BTM1_PICKER_Z_BTM1AG );
-						
-		
-			
+				
 			if (m_pEquipData->bUseInspectBtm1Angle) 
 			{
 				Set_InspectJigNo(4, nB1pScanNo, nB1INo1, nB1INo2, nB1INo3, nB1INo4);	// 검사하는 피커 번호를 설정해준다.
 				g_objInspector.Set_LoadComplete(INSPECTOR_PC1, "B1AG", gLot.sLotID[gData.nPNoBtm1Pick-1], gData.nPNoBtm1Pick, 
 					gData.nTNoBtm1Pick[nB1INo1-1], gData.nTNoBtm1Pick[nB1INo2-1], 0, 0,
-					gData.nCNoBtm1Pick[nB1INo1-1], gData.nCNoBtm1Pick[nB1INo2-1], 0, 0);
-					
-			
-				m_nBtm1PickCase = 30;m_tBtm1PickLoop.Set_LoopTime(30000);				
+					gData.nCNoBtm1Pick[nB1INo1-1], gData.nCNoBtm1Pick[nB1INo2-1], 0, 0);			
+				m_nBtm1PickCase = 30; m_tBtm1PickLoop.Set_LoopTime(30000);				
 			} 
 			else
-			{
-				
+			{				
 				m_nBtm1PickCase = 35; m_tBtm1PickLoop.Set_LoopTime(5000);
 			}
 			nB1pScanNo++;
@@ -4133,16 +4148,14 @@ BOOL CSequenceMain::Btm1Picker_Run()
 		break;
 
 	case 30:	// Wait
-		if (!m_pEquipData->bUseInspectBtm1Angle) {
+		if (!m_pEquipData->bUseInspectBtm1Angle) 
+		{
 			m_nBtm1PickCase = 35; m_tBtm1PickLoop.Set_LoopTime(5000);
 		}
 		break;
-
 	case 33:	// Btm1 Shift Y Move
 		if (g_objAJinAXL.Is_Done(AX_BTM1_SHIFT_Y) && g_objAJinAXL.Is_Done(AX_BTM1_PICKER_X) && g_objAJinAXL.Is_Done(AX_BTM1_PICKER_Z)) {
 			g_objCommon.Move_Position(AX_BTM1_SHIFT_Y, 1);
-
-
 			m_nBtm1PickCase++; m_tBtm1PickLoop.Set_LoopTime(5000);
 		}
 		break;
@@ -4406,29 +4419,33 @@ BOOL CSequenceMain::Btm1Picker_Run()
 			else
 			{
 				// Pick Position
-				if (Select_Btm1PickPos(nB1PStartNo)) 
+				if (Select_Btm1PickPos(nB1PStartNo, nB1PickCnt, nB1pWorkTray, nB1pTrayPosY)) 
 				{	// Tray
 					
-					Select_AngleTrayPos(nB1pWorkTray, nB1pTrayPosY, nB1pRow);
+					Select_AngleTrayPos(nB1pWorkTray, nB1pTrayPosX, nB1pTrayPosY, nB1pRow);
 					if (nB1PStartNo > 3) { nB1pRow = 1; }
 					else				 { nB1pRow = 0; }
 
 					// 0: Stage1 L1, 1:Stage1 L2, 2:Stage2 L1, 3:Stage2 L2
-					if (nB1pWorkTray == 1) {
-						if (nB1pRow == 0) dB1pX = m_pMoveData->dBtm1PickerX[0];	//Stage1 L1 Position
-						if (nB1pRow == 1) dB1pX = m_pMoveData->dBtm1PickerX[1];	//Stage1 L2 Position
+					if (nB1pWorkTray == 1) 
+					{
+						if (nB1pRow == 0) dB1pX = m_pMoveData->dBtm1PickerX[0] - nB1PStartNo * m_pEquipData->dTrayPitchX;	//Stage1 L1 Position
+						if (nB1pRow == 1) dB1pX = m_pMoveData->dBtm1PickerX[1] - nB1PStartNo * m_pEquipData->dTrayPitchX;	//Stage1 L2 Position
 					}
-					if (nB1pWorkTray == 2) {
-						if (nB1pRow == 0) dB1pX = m_pMoveData->dBtm1PickerX[2];	//Stage2 L1 Position
-						if (nB1pRow == 1) dB1pX = m_pMoveData->dBtm1PickerX[3];	//Stage2 L2 Position
+					if (nB1pWorkTray == 2)
+					{
+						if (nB1pRow == 0) dB1pX = m_pMoveData->dBtm1PickerX[2] - nB1PStartNo * m_pEquipData->dTrayPitchX;	//Stage2 L1 Position
+						if (nB1pRow == 1) dB1pX = m_pMoveData->dBtm1PickerX[3] - nB1PStartNo * m_pEquipData->dTrayPitchX;	//Stage2 L2 Position
 					}
 					g_objAJinAXL.Move_Absolute(AX_BTM1_PICKER_X, dB1pX);
 
-					if (nB1pWorkTray == 1 && m_nAngleTray1Case == 20) {
+					if (nB1pWorkTray == 1 && m_nAngleTray1Case == 20) 
+					{
 						dB1pTrayY = m_pMoveData->dAngleStage1Y[2+nB1pRow] + nB1pTrayPosY * m_pEquipData->dTrayPitchY;
 						g_objAJinAXL.Move_Absolute(AX_ANGLE_STAGE1_Y, dB1pTrayY);
 					}
-					if (nB1pWorkTray == 2 && m_nAngleTray2Case == 20) {
+					if (nB1pWorkTray == 2 && m_nAngleTray2Case == 20) 
+					{
 						dB1pTrayY = m_pMoveData->dAngleStage2Y[2+nB1pRow] + nB1pTrayPosY * m_pEquipData->dTrayPitchY;
 						g_objAJinAXL.Move_Absolute(AX_ANGLE_STAGE2_Y, dB1pTrayY);
 					}
@@ -4443,7 +4460,7 @@ BOOL CSequenceMain::Btm1Picker_Run()
 		break;
 	case 26:
 		{  //앞에 트레이 btm1 Line 1이 마지막 열을 집는 위치로 가면 그 다음 트레이를 btm1 picker line2 가 1번째 열을 집는 위치로 보낸다. 
-			if (nB1pWorkTray == 2 && m_nAngleTray2Case == 20 && nB1pRow == 0 && nB1pTrayPosY == 2)
+			if (nB1pWorkTray == 2 && m_nAngleTray2Case == 20 && nB1pRow == 0 && Check_AngleTrayEmpty(1))
 			{
 				if(!Check_LoadLotEndBtm1(gData.nPNoBtm1Pick+1, 0)){ //뒤에 트레이가 안올때는 스킵
 					if (m_nAngleTray1Case != 15) return TRUE;
@@ -4451,7 +4468,7 @@ BOOL CSequenceMain::Btm1Picker_Run()
 					m_nAngleTray1Case = 16;
 				}
 			}
-			if (nB1pWorkTray == 1 && m_nAngleTray1Case == 20 && nB1pRow == 0 && nB1pTrayPosY == 2){
+			if (nB1pWorkTray == 1 && m_nAngleTray1Case == 20 && nB1pRow == 0 && Check_AngleTrayEmpty(2)){
 				if(!Check_LoadLotEndBtm1(gData.nPNoBtm1Pick+1, 1)){//뒤에 트레이가 안올때는 스킵
 					if (m_nAngleTray2Case != 15) return TRUE;
 					m_bBtm1ModulePick = TRUE;
@@ -4480,17 +4497,20 @@ BOOL CSequenceMain::Btm1Picker_Run()
 	}
 
 	// 6. (Error : 3600)
- 	if (m_tBtm1PickLoop.Over_LoopTime()) {
- 		if (m_nBtm1PickCase == 6) {
- 			gData.nErrAngleStageNo = nB1pWorkTray;
- 
+ 	if (m_tBtm1PickLoop.Over_LoopTime()) 
+	{
+ 		if (m_nBtm1PickCase == 6)
+		{
+ 			gData.nErrAngleStageNo = nB1pWorkTray; 
  			int nPx = gData.nPNoAngleTray[nB1pWorkTray-1] - 1;
  			int nTx = gData.nTNoAngleTray[nB1pWorkTray-1] - 1;
  			int nCx = (gData.InfoBtm1Pick[4 * nB1pRow + gData.nErrBtm1PickIdx] > 0 ? ((gData.nTrayY - 1 - nB1pTrayPosY) * gData.nTrayX + gData.nErrBtm1PickIdx) : 0);
  			m_strLog.Format("%s,%s,Port(%d),Tray(%d),Pocket(%d),Btm1 Picker Vacuum Error", gData.sLotID[nPx], gMes.sBarID[nPx][nTx][nCx], nPx+1, nTx+1, nCx+1);
  			g_objLogFile.Save_PickerLog(m_strLog);
  
- 		} else if (m_nBtm1PickCase == 10) {
+ 		}
+		else if (m_nBtm1PickCase == 10) 
+		{
  			if (nB1pScanNo > 2) {
  				Set_ScanError(3610, gData.nTNoBtm1Pick[nB1INo3-1], gData.nTNoBtm1Pick[nB1INo4-1], 0, 0, 
  									gData.nCNoBtm1Pick[nB1INo3-1], gData.nCNoBtm1Pick[nB1INo4-1], 0, 0);

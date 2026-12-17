@@ -1106,8 +1106,8 @@ void CAJinAXL::Sim_SetOutToIn(int nNo)
 			m_DX03.iBtm1PickerUp02 = FALSE;
 		}
 		else{
-			m_DX03.iBtm1PickerDown01 = FALSE;
-			m_DX03.iBtm1PickerUp01 = TRUE;
+			m_DX03.iBtm1PickerDown02 = FALSE;
+			m_DX03.iBtm1PickerUp02 = TRUE;
 		}
 
 		if(m_DY03.oBtm1PickerDown03 == TRUE){
